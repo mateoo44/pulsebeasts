@@ -37,7 +37,8 @@ for fila, linea in enumerate(MAPA):
 jugador = pygame.Rect(100, 100, 28, 28) 
 VEl = 4
 
-
+cam_x = 0
+cam_y = 0
 
 corriendo = True
 while corriendo:
@@ -57,6 +58,18 @@ while corriendo:
     if teclas[pygame.K_w] or teclas[pygame.K_UP]:
         dy -= VEl
         
+    cam_x = jugador.centerx - ANCHO // 2
+    cam_y = jugador.centery - ALTO // 2
+    
+    ANCHO_MAPA = len(MAPA[0]) * TILE
+    ALTO_MAPA = len(MAPA) * TILE
+    cam_x = max(0, min(cam_y, ALTO_MAPA - ANCHO))
+    cam_y = max(0, min(cam_y, ALTO_MAPA - ALTO))
+    
+    
+    
+    
+            
     jugador.x += dx
     for pared in paredes:
         if jugador.colliderect(pared):
