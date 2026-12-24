@@ -13,9 +13,9 @@ TILE = 40
 MAPA = [
     "#########################",
     "#.......................#",
-    "#..####.....####........#",
-    "#..#..............#.....#",
-    "#..#...###........#.....#",
+    "#...###.....####........#",
+    "#.................#.....#",
+    "#......###........#.....#",
     "#.....#.......#.........#",
     "#.....#.......#.........#",
     "#.................#.....#",
@@ -26,12 +26,48 @@ MAPA = [
     "#########################",
 ]
 
+
+
+paredes = []
+for fila, linea in enumerate(MAPA):
+    for col, tile in enumerate(linea):
+        if tile == "#":
+            paredes.append((pygame.Rect(col * TILE, fila * TILE, TILE, TILE)))
+            
+jugador = pygame.Rect(100, 100, 28, 28) 
+VEl = 4
+
+
+
 corriendo = True
 while corriendo:
     for evento in pygame.event.get():
         if evento.type == pygame.QUIT:
             corriendo = False
-            
+    
+    teclas = pygame.key.get_pressed()
+    dx = 0
+    dy = 0
+    if teclas[pygame.K_a] or teclas[pygame.K_LEFT]:
+        dx -= VEl
+    if teclas[pygame.K_d] or teclas[pygame.K_RIGHT]:
+        dx += VEl
+    if teclas[pygame.K_s] or teclas[pygame.K_DOWN]:
+        dy += VEl
+    if teclas[pygame.K_w] or teclas[pygame.K_UP]:
+        dy -= VEl
+        
+    jugador.x += dx
+    for pared in paredes:
+        if jugador.colliderect(pared):
+            jugador.x -= dx
+            break
+        
+    jugador.y += dy
+    for pared in paredes:
+        if jugador.colliderect(pared):
+            jugador.y -= dy
+            break    
     
     pantalla.fill((18, 18, 28))
     for fila, linea in enumerate(MAPA):
@@ -42,6 +78,8 @@ while corriendo:
                 pygame.draw.rect(pantalla,(60, 60, 95), (x, y, TILE, TILE))
             else:
                 pygame.draw.rect(pantalla, (25, 25, 40), (x, y, TILE, TILE))
+                
+    pygame.draw.rect(pantalla, (100, 220, 255), jugador)
     
     pygame.display.flip()
     reloj.tick(60)
