@@ -11,19 +11,19 @@ reloj = pygame.time.Clock()
 
 TILE = 40
 MAPA = [
-    "#########################",
-    "#.......................#",
-    "#...###.....####........#",
-    "#.................#.....#",
-    "#......###........#.....#",
-    "#.....#.......#.........#",
-    "#.....#.......#.........#",
-    "#.................#.....#",
-    "#....####.........#.....#",
-    "#.................#.....#",
-    "#...#.......#########...#",
-    "#.......................#",
-    "#########################",
+    "######################################",
+    "#....................................#",
+    "#...###.....####.....................#",
+    "#.................#..................#",
+    "#......###........#..................#",
+    "#.....#.......#......................#",
+    "#.....#.......#......................#",
+    "#.................#..................#",
+    "#....####.........#..................#",
+    "#.................#..................#",
+    "#...#.......#########................#",
+    "#....................................#",
+    "######################################",
 ]
 
 
@@ -46,6 +46,8 @@ while corriendo:
         if evento.type == pygame.QUIT:
             corriendo = False
     
+    print("jugador", jugador.x, jugador.y, "cam", cam_x, cam_y)
+    
     teclas = pygame.key.get_pressed()
     dx = 0
     dy = 0
@@ -63,11 +65,10 @@ while corriendo:
     
     ANCHO_MAPA = len(MAPA[0]) * TILE
     ALTO_MAPA = len(MAPA) * TILE
-    cam_x = max(0, min(cam_y, ALTO_MAPA - ANCHO))
+    cam_x = max(0, min(cam_x, ANCHO_MAPA - ANCHO))
     cam_y = max(0, min(cam_y, ALTO_MAPA - ALTO))
     
-    
-    
+
     
             
     jugador.x += dx
@@ -85,14 +86,17 @@ while corriendo:
     pantalla.fill((18, 18, 28))
     for fila, linea in enumerate(MAPA):
         for col, tile in enumerate(linea):
-            x = col * TILE
-            y = fila * TILE
+            x = col * TILE - cam_x
+            y = fila * TILE -cam_y
+            if x < -TILE or x > ANCHO or y < -TILE or y > ALTO:
+                continue
             if tile == "#":
-                pygame.draw.rect(pantalla,(60, 60, 95), (x, y, TILE, TILE))
+                pygame.draw.rect(pantalla, (60, 60, 95), (x, y, TILE, TILE))
             else:
                 pygame.draw.rect(pantalla, (25, 25, 40), (x, y, TILE, TILE))
+
                 
-    pygame.draw.rect(pantalla, (100, 220, 255), jugador)
+    pygame.draw.rect(pantalla, (100, 220, 255), (jugador.x - cam_x, jugador.y - cam_y, jugador.width, jugador.height))
     
     pygame.display.flip()
     reloj.tick(60)
