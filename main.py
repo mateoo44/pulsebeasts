@@ -23,6 +23,12 @@ MAPA = [
     "#.................#..................#",
     "#...#.......#########................#",
     "#....................................#",
+    "#................####................#",
+    "#................######..............#",
+    "#....................................#",
+    "#..........###.......................#",
+    "#...###..............###.............#",
+    "#...........####.....................#",
     "######################################",
 ]
 
@@ -39,6 +45,13 @@ VEl = 4
 
 cam_x = 0
 cam_y = 0
+
+enemigos = [
+    {"x": 400, "y": 300, "vel": 2, "hp": 30, "nombre": "Slime", "dir": 1, "cooldown": 0.0, "x_min": 300, "x_max": 500},
+    {"x": 600, "y": 200, "vel": 2.5, "hp": 20, "nombre": "Bicho", "dir": -1, "cooldown": 0.0, "x_min": 500, "x_max": 700},
+]
+jugador_hp = 100
+jugador_hp_max = 100
 
 corriendo = True
 while corriendo:
@@ -59,6 +72,52 @@ while corriendo:
         dy += VEl
     if teclas[pygame.K_w] or teclas[pygame.K_UP]:
         dy -= VEl
+    
+    jugador.x += dx
+    for pared in paredes:
+        if jugador.colliderect(pared):
+            jugador.x -= dx
+            break
+        
+    jugador.y += dy
+    for pared in paredes:
+        if jugador.colliderect(pared):
+            jugador.y -= dy
+            break
+    dt = reloj.tick(60) / 1000    
+    
+    for e in enemigos:   
+       dx = jugador.centerx - e["x"]
+       dy = jugador.centery - e["y"]
+       distancia = math.hypot(dx, dy)
+       
+       if e["cooldown"] > 0:
+           e["cooldown"] -= dt
+        
+       if distancia > 200:
+            e["x"] += e["vel"] * e["dir"]
+            if e["x"] <= e["x_min"]:
+                e["dir"] = 1
+            elif e["x"] >= e["x_max"]:
+                e["dir"] -= 1
+                
+       else:
+            if distancia > 0:
+                e["x"] += (dx / distancia) * e["vel"]
+                e["y"] += (dy / distancia) * e["vel"]
+                
+            if distancia < 40 and e["cooldown"] <= 0:
+                jugador_hp -= 10
+                e["cooldown"] = 1.0
+                if jugador_hp <= 0:
+                    print("moriste")
+                    
+
+        
+                
+        
+    
+         
         
     cam_x = jugador.centerx - ANCHO // 2
     cam_y = jugador.centery - ALTO // 2
@@ -71,17 +130,7 @@ while corriendo:
 
     
             
-    jugador.x += dx
-    for pared in paredes:
-        if jugador.colliderect(pared):
-            jugador.x -= dx
-            break
-        
-    jugador.y += dy
-    for pared in paredes:
-        if jugador.colliderect(pared):
-            jugador.y -= dy
-            break    
+    
     
     pantalla.fill((18, 18, 28))
     for fila, linea in enumerate(MAPA):
@@ -95,8 +144,14 @@ while corriendo:
             else:
                 pygame.draw.rect(pantalla, (25, 25, 40), (x, y, TILE, TILE))
 
-                
+    for e in enemigos:
+        ex = e["x"] - cam_x
+        ey = e["y"] - cam_y 
+        pygame.draw.circle(pantalla, (255, 70, 85), (ex, ey), 14)            
+    
     pygame.draw.rect(pantalla, (100, 220, 255), (jugador.x - cam_x, jugador.y - cam_y, jugador.width, jugador.height))
+    pygame.draw.rect(pantalla, (200, 40, 40), ( 20, 20, 200, 20))
+    pygame.draw.rect(pantalla, (50, 200, 100), (20, 20, 200 * (jugador_hp / jugador_hp_max), 20))
     
     pygame.display.flip()
     reloj.tick(60)
