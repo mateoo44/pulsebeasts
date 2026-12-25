@@ -3,6 +3,11 @@ import pygame, random, math, json, sys
 pygame.init()
 reloj = pygame.time.Clock
 
+#colore
+blanco = (255, 255, 255)
+
+
+
 ANCHO, ALTO = 800, 600
 
 pantalla = pygame.display.set_mode((ANCHO, ALTO))
@@ -58,6 +63,52 @@ enemigos = [
 jugador_hp = 100
 jugador_hp_max = 100
 
+#sprites/dibujitos
+abajo = pygame.image.load("abajo.png")
+abajo.set_colorkey((blanco))
+abajo = abajo.convert_alpha()
+
+arriba = pygame.image.load("arriba.png")
+arriba.set_colorkey((blanco))
+arriba = arriba.convert_alpha()
+
+derecha = pygame.image.load("perfil_derecha.png")
+derecha.set_colorkey((blanco))
+derecha = derecha.convert_alpha()
+
+izquierda = pygame.image.load("perfil_izquierda.png")
+izquierda.set_colorkey((blanco))
+izquierda = izquierda.convert_alpha()
+
+atq_izquierda_abajo = pygame.image.load("ataque_abajo_izquierda.png")
+atq_izquierda_abajo.set_colorkey((blanco))
+atq_izquierda_abajo = atq_izquierda_abajo.convert_alpha()
+
+atq_espalda = pygame.image.load("ataque_espalda_arriba.png")
+atq_espalda.set_colorkey((blanco))
+atq_espalda = atq_espalda.convert_alpha()
+
+atq_izquierda = pygame.image.load("ataque_izquierda.jpg")
+atq_izquierda.set_colorkey((blanco))
+atq_izquierda = atq_izquierda.convert_alpha()
+
+atq_derecha = pygame.image.load("ataque_derecha.png")
+atq_derecha.set_colorkey((blanco))
+atq_derecha = atq_derecha.convert_alpha()
+
+#tamaño ajustadoxd
+TAM = (jugador.width + 20, jugador.height + 20)
+abajo = pygame.transform.scale(abajo, TAM)
+arriba = pygame.transform.scale(arriba, TAM)
+atq_izquierda_abajo = pygame.transform.scale(atq_izquierda_abajo, TAM)
+atq_derecha = pygame.transform.scale(atq_derecha, TAM)
+atq_espalda = pygame.transform.scale(atq_espalda, TAM)
+atq_izquierda = pygame.transform.scale(atq_izquierda, TAM)
+derecha = pygame.transform.scale(derecha, TAM)
+izquierda = pygame.transform.scale(izquierda, TAM)
+
+direccion = "abajo"
+
 corriendo = True
 while corriendo:
     for evento in pygame.event.get():
@@ -93,6 +144,15 @@ while corriendo:
         dy += VEl
     if teclas[pygame.K_w] or teclas[pygame.K_UP]:
         dy -= VEl
+    
+    if dx > 0:
+        direccion = "derecha"
+    elif dx < 0:
+        direccion = "izquierda"
+    if dy > 0:
+        direccion = "abajo"
+    elif dy < 0:
+        direccion = "arriba"
     
     jugador.x += dx
     for pared in paredes:
@@ -167,13 +227,33 @@ while corriendo:
 
     for e in enemigos:
         ex = e["x"] - cam_x
-        ey = e["y"] - cam_y 
+        ey = e["y"] - cam_y  
         pygame.draw.circle(pantalla, (255, 70, 85), (ex, ey), 14) 
         pygame.draw.rect(pantalla, (200, 40, 40), (ex - 15, ey - 22, 30, 4))
         pygame.draw.rect(pantalla, (50, 200, 100), (ex - 15, ey - 22, 33 * (e["hp"] / e["hp_max"]), 4))           
     
-    pygame.draw.rect(pantalla, (100, 220, 255), (jugador.x - cam_x, jugador.y - cam_y, jugador.width, jugador.height))
-   #jugador
+    if ataque_duracion_visual > 0:
+        if direccion == "abajo":
+            sprite_actual = atq_izquierda_abajo
+        elif direccion == "arriba":
+            sprite_actual = atq_espalda
+        elif direccion == "derecha":
+            sprite_actual = atq_derecha
+        else:
+            sprite_actual = atq_izquierda
+    else:
+        if direccion == "abajo":
+            sprite_actual = abajo
+        elif direccion == "arriba":
+            sprite_actual = arriba
+        elif direccion == "derecha":
+            sprite_actual = derecha
+        else:
+            sprite_actual = izquierda 
+        
+    pantalla.blit(sprite_actual, (jugador.x - cam_x - 6, jugador.y - cam_y - 6))
+            
+    #jugador
     pygame.draw.rect(pantalla, (200, 40, 40), ( 20, 20, 200, 20))
     pygame.draw.rect(pantalla, (50, 200, 100), (20, 20, 200 * (jugador_hp / jugador_hp_max), 20))
     
