@@ -18,10 +18,10 @@ TILE = 40
 MAPA = [
     "######################################",
     "#....................................#",
-    "#...###.....####.....................#",
-    "#.................#..................#",
-    "#......###........#..................#",
-    "#.....#.......#......................#",
+    "#...........####.....................#",
+    "#....................................#",
+    "#.....#..............................#",
+    "#.....#..............................#",
     "#.....#.......#......................#",
     "#.................#..................#",
     "#....####.........#..................#",
@@ -45,7 +45,7 @@ for fila, linea in enumerate(MAPA):
         if tile == "#":
             paredes.append((pygame.Rect(col * TILE, fila * TILE, TILE, TILE)))
             
-jugador = pygame.Rect(100, 100, 28, 28) 
+jugador = pygame.Rect(100, 100, 50, 50) 
 VEl = 4
 
 ataque_cooldown = 0.0
@@ -57,8 +57,8 @@ cam_x = 0
 cam_y = 0
 
 enemigos = [
-    {"x": 400, "y": 300, "vel": 2, "hp": 30, "nombre": "Slime", "dir": 1, "cooldown": 0.0, "x_min": 300, "x_max": 500, "hp_max": 30},
-    {"x": 600, "y": 200, "vel": 2.5, "hp": 20, "nombre": "Bicho", "dir": -1, "cooldown": 0.0, "x_min": 500, "x_max": 700, "hp_max": 20},
+    {"x": 400, "y": 300, "vel": 2, "hp": 30, "nombre": "Slime", "dir": 1, "cooldown": 0.0, "x_min": 300, "x_max": 500, "hp_max": 30, "rect":pygame.Rect(400 - 14, 300 - 14, 28, 28)},
+    {"x": 600, "y": 200, "vel": 2.5, "hp": 20, "nombre": "Bicho", "dir": -1, "cooldown": 0.0, "x_min": 500, "x_max": 700, "hp_max": 20, "rect":pygame.Rect(400 - 14, 300 - 14, 28, 28)},
 ]
 jugador_hp = 100
 jugador_hp_max = 100
@@ -110,31 +110,49 @@ izquierda = pygame.transform.scale(izquierda, TAM)
 
 ataque_direccion = "abajo"
 direccion = "abajo"
+  
+
 
 corriendo = True
 while corriendo:
     for evento in pygame.event.get():
         if evento.type == pygame.QUIT:
             corriendo = False
-        
+   
         if evento.type == pygame.KEYDOWN and evento.key == pygame.K_SPACE:
             if ataque_cooldown <= 0:
                 ataque_cooldown = 0.35
                 ataque_duracion_visual = 0.12
                 ataque_direccion = direccion
                 for e in enemigos:
-                    if math.hypot(jugador.centerx - e["x"], jugador.centery - e["y"]) <= ataque_radio:
-                        e["hp"] -= ataque_danio
+                    dx_e = e["x"] - jugador.centerx
+                    dy_e = e["y"] - jugador.centery
+                    distancia = math.hypot(dx_e, dy_e)
+                    
+                    if distancia <= ataque_radio:
+                        en_direccion = False
+                        if ataque_direccion == "derecha" and  dx_e > 0:
+                            en_direccion = True
+                        if ataque_direccion == "izquierda" and dx_e < 0:
+                            en_direccion = True
+                        if ataque_direccion == "abajo" and dy_e > 0:
+                            en_direccion = True
+                        if ataque_direccion == "arriba" and dy_e < 0:
+                            en_direccion = True
+                            
+                        if en_direccion:
+                            e["hp"] -= ataque_danio
+    
                 
                 enemigos[:] = [e for e in enemigos if e["hp"] > 0]
+    dt = reloj.tick(60) / 1000  
     if ataque_cooldown > 0:
         ataque_cooldown -= dt
     if ataque_duracion_visual > 0:
-                ataque_duracion_visual -= dt
+        ataque_duracion_visual -= dt
                     
         
     
-    print("jugador", jugador.x, jugador.y, "cam", cam_x, cam_y)
     
     teclas = pygame.key.get_pressed()
     dx = 0
@@ -168,33 +186,61 @@ while corriendo:
         if jugador.colliderect(pared):
             jugador.y -= dy
             break
-    dt = reloj.tick(60) / 1000    
+      
     
     for e in enemigos:   
        dx = jugador.centerx - e["x"]
        dy = jugador.centery - e["y"]
        distancia = math.hypot(dx, dy)
        
+       v_x = e["x"]
+       v_y = e["y"]
+       
        if e["cooldown"] > 0:
            e["cooldown"] -= dt
         
+     
+       
        if distancia > 200:
-            e["x"] += e["vel"] * e["dir"]
-            if e["x"] <= e["x_min"]:
-                e["dir"] = 1
-            elif e["x"] >= e["x_max"]:
-                e["dir"] -= 1
-                
+           e["x_min"] = e["x"] - 100
+           e["x_max"] = e["x"] + 100
+           e["x"] += e["vel"] * e["dir"]
+           if e["x"] <= e["x_min"]:
+               e["dir"] = 1
+           elif e["x"]  >= e["x_max"]:
+               e["dir"] = -1
        else:
-            if distancia > 0:
+            if distancia > 20:
                 e["x"] += (dx / distancia) * e["vel"]
-                e["y"] += (dy / distancia) * e["vel"]
-                
-            if distancia < 40 and e["cooldown"] <= 0:
+                e["y"] += (dy / distancia) * e["vel"]   
+            if distancia  < 40 and e["cooldown"] <= 0:
                 jugador_hp -= 10
-                e["cooldown"] = 1.0
-                if jugador_hp <= 0:
-                    print("moriste")
+                e["cooldown"] = 1.0 
+
+                
+       
+
+       e["rect"].x = e["x"] - 14
+       
+       for pared in paredes:
+            if e["rect"].colliderect(pared):
+                e["x"] = v_x
+                e["rect"].x = v_x - 14
+                if distancia > 200:
+                    e["dir"] = -e["dir"]
+                break
+           
+       e["rect"].y = e["y"] - 14
+       for pared in paredes:
+            if e["rect"].colliderect(pared):
+              e["y"] = v_y
+              e["rect"].y = v_y - 14
+            break
+                  
+       
+       
+       
+       
                     
 
         
@@ -274,7 +320,7 @@ while corriendo:
         elif ataque_direccion == "derecha":
             ang_ini, ang_fin = math.radians(-70), math.radians(70)
         else:
-            ng_ini, ang_fin = math.radians(110), math.radians(250) 
+            ang_ini, ang_fin = math.radians(110), math.radians(250) 
         pygame.draw.arc(pantalla, (200, 240, 255), rect_arco, ang_ini, ang_fin, 5)   
             
     pygame.display.flip()
