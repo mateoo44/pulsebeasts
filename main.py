@@ -107,6 +107,8 @@ atq_izquierda = pygame.transform.scale(atq_izquierda, TAM)
 derecha = pygame.transform.scale(derecha, TAM)
 izquierda = pygame.transform.scale(izquierda, TAM)
 
+
+ataque_direccion = "abajo"
 direccion = "abajo"
 
 corriendo = True
@@ -119,15 +121,16 @@ while corriendo:
             if ataque_cooldown <= 0:
                 ataque_cooldown = 0.35
                 ataque_duracion_visual = 0.12
+                ataque_direccion = direccion
                 for e in enemigos:
                     if math.hypot(jugador.centerx - e["x"], jugador.centery - e["y"]) <= ataque_radio:
                         e["hp"] -= ataque_danio
                 
                 enemigos[:] = [e for e in enemigos if e["hp"] > 0]
-        if ataque_cooldown > 0:
-            ataque_cooldown -= dt
-        if ataque_duracion_visual > 0:
-            ataque_duracion_visual -= dt
+    if ataque_cooldown > 0:
+        ataque_cooldown -= dt
+    if ataque_duracion_visual > 0:
+                ataque_duracion_visual -= dt
                     
         
     
@@ -258,10 +261,22 @@ while corriendo:
     pygame.draw.rect(pantalla, (50, 200, 100), (20, 20, 200 * (jugador_hp / jugador_hp_max), 20))
     
     if ataque_duracion_visual > 0:
-        pygame.draw.circle(pantalla, (100, 220, 255), 
-                           (int(jugador.centerx - cam_x), int(jugador.centery - cam_y)),
-                           ataque_radio , 3)
-    
+        
+        cx = jugador.centerx - cam_x
+        cy = jugador.centery - cam_y
+        radio = ataque_radio
+        rect_arco = pygame.Rect(cx - radio, cy - radio, radio * 2, radio * 2)
+        
+        if ataque_direccion == "arriba":
+            ang_ini, ang_fin = math.radians(20), math.radians(160)
+        elif ataque_direccion == "abajo":
+            ang_ini, ang_fin = math.radians(200), math.radians(340)
+        elif ataque_direccion == "derecha":
+            ang_ini, ang_fin = math.radians(-70), math.radians(70)
+        else:
+            ng_ini, ang_fin = math.radians(110), math.radians(250) 
+        pygame.draw.arc(pantalla, (200, 240, 255), rect_arco, ang_ini, ang_fin, 5)   
+            
     pygame.display.flip()
     reloj.tick(60)
     
