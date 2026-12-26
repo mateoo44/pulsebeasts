@@ -72,27 +72,27 @@ arriba = pygame.image.load("arriba.png")
 arriba.set_colorkey((blanco))
 arriba = arriba.convert_alpha()
 
-derecha = pygame.image.load("perfil_derecha.png")
+derecha = pygame.image.load("perfil_derecho.png")
 derecha.set_colorkey((blanco))
 derecha = derecha.convert_alpha()
 
-izquierda = pygame.image.load("perfil_izquierda.png")
+izquierda = pygame.image.load("pefil_izquierdo.png")
 izquierda.set_colorkey((blanco))
 izquierda = izquierda.convert_alpha()
 
-atq_izquierda_abajo = pygame.image.load("ataque_abajo_izquierda.png")
+atq_izquierda_abajo = pygame.image.load("ataque_abajo.png")
 atq_izquierda_abajo.set_colorkey((blanco))
 atq_izquierda_abajo = atq_izquierda_abajo.convert_alpha()
 
-atq_espalda = pygame.image.load("ataque_espalda_arriba.png")
+atq_espalda = pygame.image.load("atq_espalda.png")
 atq_espalda.set_colorkey((blanco))
 atq_espalda = atq_espalda.convert_alpha()
 
-atq_izquierda = pygame.image.load("ataque_izquierda.jpg")
+atq_izquierda = pygame.image.load("atq_izquierda.png")
 atq_izquierda.set_colorkey((blanco))
 atq_izquierda = atq_izquierda.convert_alpha()
 
-atq_derecha = pygame.image.load("ataque_derecha.png")
+atq_derecha = pygame.image.load("atq_derecho.png")
 atq_derecha.set_colorkey((blanco))
 atq_derecha = atq_derecha.convert_alpha()
 
