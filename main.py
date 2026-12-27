@@ -1,18 +1,42 @@
 import pygame, random, math, json, sys
+import pytmx
 
 pygame.init()
 reloj = pygame.time.Clock
-
+jugador = pygame.Rect(100, 100, 50, 50)
 #colore
 blanco = (255, 255, 255)
-
-
+    
 
 ANCHO, ALTO = 800, 600
 
 pantalla = pygame.display.set_mode((ANCHO, ALTO))
 pygame.display.set_caption("Pulsebeasts")
 reloj = pygame.time.Clock()
+
+tmx_data = pytmx.load_pygame("mapa.tmx")
+
+
+paredes = []
+for layer in tmx_data.visible_layers:
+    if isinstance(layer, pytmx.TiledTileLayer) and layer.name == "paredes":
+        for x, y, gid in layer:
+            if gid != 0:
+                paredes.append(pygame.Rect(x * tmx_data.tilewidth,
+                                           y * tmx_data.tileheight,
+                                           tmx_data.tilewidth,
+                                           tmx_data.tileheight))
+                
+
+spawn_jugador = None
+objetos_mapa = []
+for obj in tmx_data.objects:
+    if obj.name == "spawn":
+        spawn_jugador = (obj.x, obj.y)
+    objetos_mapa.append(obj)
+if spawn_jugador:
+    jugador.x , jugador.y = spawn_jugador
+
 
 TILE = 40
 MAPA = [
@@ -39,13 +63,9 @@ MAPA = [
 
 
 
-paredes = []
-for fila, linea in enumerate(MAPA):
-    for col, tile in enumerate(linea):
-        if tile == "#":
-            paredes.append((pygame.Rect(col * TILE, fila * TILE, TILE, TILE)))
+
             
-jugador = pygame.Rect(100, 100, 50, 50) 
+
 VEl = 4
 
 ataque_cooldown = 0.0
@@ -110,7 +130,9 @@ izquierda = pygame.transform.scale(izquierda, TAM)
 
 ataque_direccion = "abajo"
 direccion = "abajo"
-  
+for obj in tmx_data.objects:
+    if obj.name == "casa":
+        paredes.append(pygame.Rect(obj.x, obj.y, obj.width, obj.height))  
 
 
 corriendo = True
@@ -252,8 +274,8 @@ while corriendo:
     cam_x = jugador.centerx - ANCHO // 2
     cam_y = jugador.centery - ALTO // 2
     
-    ANCHO_MAPA = len(MAPA[0]) * TILE
-    ALTO_MAPA = len(MAPA) * TILE
+    ANCHO_MAPA = tmx_data.width * tmx_data.tilewidth
+    ALTO_MAPA = tmx_data.height * tmx_data.tileheight
     cam_x = max(0, min(cam_x, ANCHO_MAPA - ANCHO))
     cam_y = max(0, min(cam_y, ALTO_MAPA - ALTO))
     
@@ -263,17 +285,37 @@ while corriendo:
     
     
     pantalla.fill((18, 18, 28))
-    for fila, linea in enumerate(MAPA):
-        for col, tile in enumerate(linea):
-            x = col * TILE - cam_x
-            y = fila * TILE -cam_y
-            if x < -TILE or x > ANCHO or y < -TILE or y > ALTO:
-                continue
-            if tile == "#":
-                pygame.draw.rect(pantalla, (60, 60, 95), (x, y, TILE, TILE))
+    #for fila, linea in enumerate(MAPA):
+     #   for col, tile in enumerate(linea):
+      #      x = col * TILE - cam_x
+       #     y = fila * TILE -cam_y
+        #    if x < -TILE or x > ANCHO or y < -TILE or y > ALTO:
+         #       continue
+          #  if tile == "#":
+           #     pygame.draw.rect(pantalla, (60, 60, 95), (x, y, TILE, TILE))
+            #else:
+             #   pygame.draw.rect(pantalla, (25, 25, 40), (x, y, TILE, TILE))
+             
+    for layer in tmx_data.visible_layers:
+        if isinstance(layer, pytmx.TiledTileLayer):
+            for x, y, gid in layer:
+                tile = tmx_data.get_tile_image_by_gid(gid)
+                if tile:
+                    pantalla.blit(tile, (x * tmx_data.tilewidth - cam_x,
+                                         y * tmx_data.tileheight - cam_y))
+                    
+    for obj in tmx_data.objects:
+        if obj.image:
+            ancho_obj = int(obj.width)
+            alto_obj = int(obj.height)
+            
+            if ancho_obj > 0 and alto_obj > 0:
+                imagen_escalada = pygame.transform.scale(obj.image, (ancho_obj, alto_obj))
+                pantalla.blit(imagen_escalada, (obj.x - cam_x, obj.y - cam_y))
             else:
-                pygame.draw.rect(pantalla, (25, 25, 40), (x, y, TILE, TILE))
+                pantalla.blit(obj.image, (obj.x - cam_x, obj.y - cam_y))
 
+    
     for e in enemigos:
         ex = e["x"] - cam_x
         ey = e["y"] - cam_y  
@@ -324,7 +366,6 @@ while corriendo:
         pygame.draw.arc(pantalla, (200, 240, 255), rect_arco, ang_ini, ang_fin, 5)   
             
     pygame.display.flip()
-    reloj.tick(60)
     
 pygame.quit()
 sys.exit()
