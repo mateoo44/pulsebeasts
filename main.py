@@ -6,7 +6,7 @@ reloj = pygame.time.Clock
 jugador = pygame.Rect(100, 100, 50, 50)
 #colore
 blanco = (255, 255, 255)
-    
+fuente = pygame.font.SysFont("arial", 32)
 
 ANCHO, ALTO = 800, 600
 
@@ -15,6 +15,18 @@ pygame.display.set_caption("Pulsebeasts")
 reloj = pygame.time.Clock()
 
 tmx_data = pytmx.load_pygame("mapa.tmx")
+
+oro = 50
+tiene_nucleo = False
+portal_activo = False 
+
+dialogo_texto = ""
+dialogo_tiempo = 0.0
+
+pos_guia = None
+pos_vendedor = None
+pos_portal = None
+
 
 
 paredes = []
@@ -33,6 +45,12 @@ objetos_mapa = []
 for obj in tmx_data.objects:
     if obj.name == "spawn":
         spawn_jugador = (obj.x, obj.y)
+    elif obj.name == "NPCGuia":
+        pos_guia = pygame.Rect(obj.x, obj.y, 40, 40)
+    elif obj.name == "npcvendedor":
+        pos_vendedor = pygame.Rect(obj.x, obj.y, 40, 40)
+    elif obj.name == "PortalMazmorra":
+        pos_portal == pygame.Rect(obj.x, obj.y, 40, 40)
     objetos_mapa.append(obj)
 if spawn_jugador:
     jugador.x , jugador.y = spawn_jugador
@@ -140,6 +158,39 @@ while corriendo:
     for evento in pygame.event.get():
         if evento.type == pygame.QUIT:
             corriendo = False
+        if evento.type == pygame.KEYDOWN and evento.key == pygame.K_e:
+            if pos_guia and jugador.colliderect(pos_guia.inflate(60, 60)):
+                dialogo_texto = "anciano: necesitas un nucleo  de pulso (50 de oro) para activar  el portal"
+                dialogo_tiempo = 4.0
+            
+            elif pos_vendedor and jugador.colliderect(pos_vendedor.inflate(60, 60)):
+                if tiene_nucleo:
+                    dialogo_texto = "vendedor: ya tenes el nucleo. anda al portal!"
+                    dialogo_tiempo = 3.0
+                elif oro >= 50:
+                    oro  -=  50
+                    tiene_nucleo = True
+                    dialogo_texto = "vendedor: compraste el pulso! (-50 oro)"
+                    dialogo_tiempo = 3.0
+                else:
+                    dialogo_texto = f"vendedor: te falta oro ({oro}/50), mata enemigospara juntar"
+                    dialogo_tiempo = 3.0
+                    
+            elif pos_portal and jugador.colliderect(pos_portal.inflate(40, 40)):
+                if not portal_activo:
+                    if tiene_nucleo:
+                        portal_activo = True
+                        tiene_nucleo = False
+                        dialogo_texto = "portal activado! ahora podes entrar a la mazmorra"
+                        dialogo_tiempo = 3.0
+                    else: 
+                        dialogo_texto = "el portal esta inactivo. necesita un nucleo de pulso"
+                        dialogo_tiempo = 3.0
+                        
+                else:
+                    print("entrando ala mazmorra....")
+            
+        
    
         if evento.type == pygame.KEYDOWN and evento.key == pygame.K_SPACE:
             if ataque_cooldown <= 0:
@@ -172,6 +223,8 @@ while corriendo:
         ataque_cooldown -= dt
     if ataque_duracion_visual > 0:
         ataque_duracion_visual -= dt
+    if dialogo_tiempo > 0:
+        dialogo_tiempo -= dt
                     
         
     
@@ -347,6 +400,26 @@ while corriendo:
     #jugador
     pygame.draw.rect(pantalla, (200, 40, 40), ( 20, 20, 200, 20))
     pygame.draw.rect(pantalla, (50, 200, 100), (20, 20, 200 * (jugador_hp / jugador_hp_max), 20))
+    
+    if dialogo_tiempo > 0 and dialogo_texto:
+        texto_dlg = fuente.render(dialogo_texto, True, blanco)
+        rect_dlg = texto_dlg.get_rect(center=(ANCHO // 2, ALTO - 40))
+        pygame.draw.rect(pantalla, (30, 32, 48), rect_dlg.inflate(20, 10),  border_radius=8)
+        pygame.draw.rect(pantalla, ( 100, 220, 255), rect_dlg.inflate(20, 10), 2, border_radius=8)
+        pantalla.blit(texto_dlg, rect_dlg)
+        
+    texto_oro = fuente.render(f"oro: {oro}", True, (255, 215, 0))
+    pantalla.blit(texto_oro, (650, 20))
+    if tiene_nucleo:
+        texto_nuc = fuente.render("nucleo: SI", True, (100, 220, 255))
+        pantalla.blit(texto_nuc, (650, 55))
+    
+    if pos_guia and jugador.colliderect(pos_guia.inflate(60, 60)):
+        texto_e = fuente.render("E: habla", True, blanco)
+        pantalla.blit(texto_e, (pos_guia.x - cam_x, pos_guia.y - cam_y -25))
+    
+    
+    
     
     if ataque_duracion_visual > 0:
         
