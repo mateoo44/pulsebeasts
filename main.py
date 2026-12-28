@@ -1,9 +1,11 @@
 import pygame, random, math, json, sys
 import pytmx
+from clases import Enemigo, Personaje
+
 
 pygame.init()
 reloj = pygame.time.Clock
-jugador = pygame.Rect(100, 100, 50, 50)
+jugador = Personaje(100, 100)
 #colore
 blanco = (255, 255, 255)
 fuente = pygame.font.SysFont("arial", 32)
@@ -94,10 +96,7 @@ ataque_duracion_visual = 0.0
 cam_x = 0
 cam_y = 0
 
-enemigos = [
-    {"x": 400, "y": 300, "vel": 2, "hp": 30, "nombre": "Slime", "dir": 1, "cooldown": 0.0, "x_min": 300, "x_max": 500, "hp_max": 30, "rect":pygame.Rect(400 - 14, 300 - 14, 28, 28)},
-    {"x": 600, "y": 200, "vel": 2.5, "hp": 20, "nombre": "Bicho", "dir": -1, "cooldown": 0.0, "x_min": 500, "x_max": 700, "hp_max": 20, "rect":pygame.Rect(400 - 14, 300 - 14, 28, 28)},
-]
+enemigos = [Enemigo(400, 300, 2, 30), Enemigo(600, 200, 2.5, 20)]
 jugador_hp = 100
 jugador_hp_max = 100
 
@@ -135,7 +134,7 @@ atq_derecha.set_colorkey((blanco))
 atq_derecha = atq_derecha.convert_alpha()
 
 #tamaño ajustadoxd
-TAM = (jugador.width + 20, jugador.height + 20)
+TAM = (jugador.rect.width + 20, jugador.rect.height + 20)
 abajo = pygame.transform.scale(abajo, TAM)
 arriba = pygame.transform.scale(arriba, TAM)
 atq_izquierda_abajo = pygame.transform.scale(atq_izquierda_abajo, TAM)
@@ -250,7 +249,7 @@ while corriendo:
     elif dy < 0:
         direccion = "arriba"
     
-    jugador.x += dx
+    jugador.mover(teclas, paredes)
     for pared in paredes:
         if jugador.colliderect(pared):
             jugador.x -= dx
@@ -263,65 +262,10 @@ while corriendo:
             break
       
     
-    for e in enemigos:   
-       dx = jugador.centerx - e["x"]
-       dy = jugador.centery - e["y"]
-       distancia = math.hypot(dx, dy)
-       
-       v_x = e["x"]
-       v_y = e["y"]
-       
-       if e["cooldown"] > 0:
-           e["cooldown"] -= dt
-        
-     
-       
-       if distancia > 200:
-           e["x_min"] = e["x"] - 100
-           e["x_max"] = e["x"] + 100
-           e["x"] += e["vel"] * e["dir"]
-           if e["x"] <= e["x_min"]:
-               e["dir"] = 1
-           elif e["x"]  >= e["x_max"]:
-               e["dir"] = -1
-       else:
-            if distancia > 20:
-                e["x"] += (dx / distancia) * e["vel"]
-                e["y"] += (dy / distancia) * e["vel"]   
-            if distancia  < 40 and e["cooldown"] <= 0:
-                jugador_hp -= 10
-                e["cooldown"] = 1.0 
-
-                
-       
-
-       e["rect"].x = e["x"] - 14
-       
-       for pared in paredes:
-            if e["rect"].colliderect(pared):
-                e["x"] = v_x
-                e["rect"].x = v_x - 14
-                if distancia > 200:
-                    e["dir"] = -e["dir"]
-                break
-           
-       e["rect"].y = e["y"] - 14
-       for pared in paredes:
-            if e["rect"].colliderect(pared):
-              e["y"] = v_y
-              e["rect"].y = v_y - 14
-            break
-                  
-       
-       
-       
-       
-                    
-
-        
-                
-        
     
+                  
+    
+    Enemigo.actualizar(jugador, paredes, dt)
          
         
     cam_x = jugador.centerx - ANCHO // 2
@@ -367,7 +311,7 @@ while corriendo:
                 pantalla.blit(imagen_escalada, (obj.x - cam_x, obj.y - cam_y))
             else:
                 pantalla.blit(obj.image, (obj.x - cam_x, obj.y - cam_y))
-
+ 
     
     for e in enemigos:
         ex = e["x"] - cam_x
@@ -398,8 +342,7 @@ while corriendo:
     pantalla.blit(sprite_actual, (jugador.x - cam_x - 6, jugador.y - cam_y - 6))
             
     #jugador
-    pygame.draw.rect(pantalla, (200, 40, 40), ( 20, 20, 200, 20))
-    pygame.draw.rect(pantalla, (50, 200, 100), (20, 20, 200 * (jugador_hp / jugador_hp_max), 20))
+    jugador.dibujar(pantalla, cam_x, cam_y)
     
     if dialogo_tiempo > 0 and dialogo_texto:
         texto_dlg = fuente.render(dialogo_texto, True, blanco)
