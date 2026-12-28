@@ -7,6 +7,7 @@ class Enemigo:
         self.y = y
         self.vel = vel
         self.hp = hp
+        self.hp_max = hp
         self.nombre = nombre
         self.dir = 1
         self.cooldown = 0.0
@@ -14,59 +15,54 @@ class Enemigo:
         self.x_min = x - 100
         self.x_max = x + 100
     def actualizar(self, jugador, paredes, dt):
-        for e in enemigos:   
-               dx = jugador.centerx - e["x"]
-               dy = jugador.centery - e["y"]
-               distancia = math.hypot(dx, dy)
-               
-               v_x = e["x"]
-               v_y = e["y"]
-               
-               if e["cooldown"] > 0:
-                   e["cooldown"] -= dt
-                
-             
-               
-               if distancia > 200:
-                   e["x_min"] = e["x"] - 100
-                   e["x_max"] = e["x"] + 100
-                   e["x"] += e["vel"] * e["dir"]
-                   if e["x"] <= e["x_min"]:
-                       e["dir"] = 1
-                   elif e["x"]  >= e["x_max"]:
-                       e["dir"] = -1
-               else:
-                    if distancia > 20:
-                        e["x"] += (dx / distancia) * e["vel"]
-                        e["y"] += (dy / distancia) * e["vel"]   
-                    if distancia  < 40 and e["cooldown"] <= 0:
-                        jugador_hp -= 10
-                        e["cooldown"] = 1.0 
+       dx = jugador.rect.centerx - self.x
+       dy = jugador.rect.centery - self.y
+       distancia = math.hypot(dx, dy)
+       v_x = self.x
+       v_y = self.y
+       
+       if self.cooldown  > 0:
+        self.cooldown -= dt
+       if distancia  > 200:
+           self.x_min = self.x - 100
+           self.x_max = self.x + 100
+           self.x += self.vel * self.dir
+           if self.x <= self.x_min:
+               self.dir = 1
+           elif self.x >= self.x_max:
+               self.dir = -1
         
-                        
+       else:
+           if distancia > 20:
+               self.x += (dx / distancia) * self.vel
+               self.y += (dy / distancia) * self.vel
+           if distancia < 40 and self.cooldown <= 0:
+               jugador.hp
+               self.cooldown = 10
                
-        
-               e["rect"].x = e["x"] - 14
-               
-               for pared in paredes:
-                    if e["rect"].colliderect(pared):
-                        e["x"] = v_x
-                        e["rect"].x = v_x - 14
-                        if distancia > 200:
-                            e["dir"] = -e["dir"]
-                        break
-                   
-               e["rect"].y = e["y"] - 14
-               for pared in paredes:
-                    if e["rect"].colliderect(pared):
-                      e["y"] = v_y
-                      e["rect"].y = v_y - 14
-                    break
+       self.rect.x = self.x - 14
+       for pared in paredes:
+           if self.rect.colliderect(pared):
+               self.x = v_x
+               self.rect.x = v_x - 14
+               if distancia  > 200:
+                   self.dir = -self.dir
+               break
+       self.rect.y = self.y - 14
+       for pared in paredes:
+           if self.rect.colliderect(pared):
+               self.y = v_y 
+               self.rect.y =  v_y - 14
+               break
     
     def dibujar(self, pantalla, cam_x, cam_y):
         ex = self.x - cam_x
         ey = self.y - cam_y
         pygame.draw.circle(pantalla, (255, 70, 85), (ex, ey), 14)
+        pygame.draw.rect(pantalla, (200, 40, 40), (ex - 15, ey - 22, 30, 4))
+        if self.hp_max  > 0:
+            pygame.draw.rect(pantalla, (50, 200, 100),
+                             (ex - 15, ey - 22, 30 * (self.hp / self.hp_max), 4))
         
     def recibir_danio(self, cantidad):
         self.hp -= cantidad
@@ -75,26 +71,59 @@ class Enemigo:
         
         
 class Personaje:
-    def __init__(self, x, y, vel=2, hp=30, nombre="personaje"):
+    def __init__(self, x, y, vel=4, hp=100, nombre="domador"):
         self.x = x
         self.y = y
         self.vel = vel
         self.hp = hp
-        self.nombre = nombre
-        self.dir = 1
-        self.cooldown = 0.0
-        self.rect = pygame.Rect(x - 14, y - 14, 28, 28)
-        self.x_min = x - 100
-        self.x_max = x + 100
-    def actualizar(self, jugador, paredes, dt):
-        pass
+        self.nombre = nombre   
+        self.direccion = "abajo"
+        self.rect = pygame.Rect(x, y, 50, 50)
+        
+
     def dibujar(self, pantalla, cam_x, cam_y):
-        ex = self.x - cam_x
-        ey = self.y - cam_y
-        pygame.draw.circle(pantalla, (255, 70, 85), (ex, ey), 14)
+      pass
         
     def recibir_danio(self, cantidad):
         self.hp -= cantidad
+        
+        
+    def mover(self, teclas, paredes):
+        dx = 0
+        dy = 0
+        if teclas[pygame.K_a] or teclas[pygame.K_LEFT]:
+            dx -=  self.vel
+        if teclas[pygame.K_d] or teclas[pygame.K_RIGHT]:
+            dx += self.vel
+        if teclas[pygame.K_s] or teclas[pygame.K_DOWN]:
+            dy += self.vel
+        if teclas[pygame.K_w] or teclas[pygame.K_UP]:
+            dy -= self.vel
+        
+        if dx > 0:
+            self.direccion = "derecha"
+        elif dx < 0:
+            self.direccion = "izquierda"
+        if dy > 0:
+            self.direccion = "abajo"
+        elif dy < 0:
+            self.direccion = "arriba"
+        
+        self.rect.x += dx
+        for pared in paredes:
+            if self.rect.colliderect(pared):
+                self.rect.x -= dx
+                break
+            
+        self.rect.y += dy
+        for pared in paredes:
+            if self.rect.colliderect(pared):
+                self.rect.y -= dy
+                break
+            
+        self.x = self.rect.x
+        self.y = self.rect.y
+        
         
         
         

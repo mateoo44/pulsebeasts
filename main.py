@@ -158,11 +158,11 @@ while corriendo:
         if evento.type == pygame.QUIT:
             corriendo = False
         if evento.type == pygame.KEYDOWN and evento.key == pygame.K_e:
-            if pos_guia and jugador.colliderect(pos_guia.inflate(60, 60)):
+            if pos_guia and jugador.rect.colliderect(pos_guia.inflate(60, 60)):
                 dialogo_texto = "anciano: necesitas un nucleo  de pulso (50 de oro) para activar  el portal"
                 dialogo_tiempo = 4.0
             
-            elif pos_vendedor and jugador.colliderect(pos_vendedor.inflate(60, 60)):
+            elif pos_vendedor and jugador.rect.colliderect(pos_vendedor.inflate(60, 60)):
                 if tiene_nucleo:
                     dialogo_texto = "vendedor: ya tenes el nucleo. anda al portal!"
                     dialogo_tiempo = 3.0
@@ -175,7 +175,7 @@ while corriendo:
                     dialogo_texto = f"vendedor: te falta oro ({oro}/50), mata enemigospara juntar"
                     dialogo_tiempo = 3.0
                     
-            elif pos_portal and jugador.colliderect(pos_portal.inflate(40, 40)):
+            elif pos_portal and jugador.rect.colliderect(pos_portal.inflate(40, 40)):
                 if not portal_activo:
                     if tiene_nucleo:
                         portal_activo = True
@@ -197,8 +197,8 @@ while corriendo:
                 ataque_duracion_visual = 0.12
                 ataque_direccion = direccion
                 for e in enemigos:
-                    dx_e = e["x"] - jugador.centerx
-                    dy_e = e["y"] - jugador.centery
+                    dx_e = e.x - jugador.rect.centerx
+                    dy_e = e.y - jugador.rect.centery
                     distancia = math.hypot(dx_e, dy_e)
                     
                     if distancia <= ataque_radio:
@@ -213,10 +213,11 @@ while corriendo:
                             en_direccion = True
                             
                         if en_direccion:
-                            e["hp"] -= ataque_danio
+                            e.hp -= ataque_danio
+                    
     
                 
-                enemigos[:] = [e for e in enemigos if e["hp"] > 0]
+                enemigos[:] = [e for e in enemigos if e.hp > 0]
     dt = reloj.tick(60) / 1000  
     if ataque_cooldown > 0:
         ataque_cooldown -= dt
@@ -229,47 +230,17 @@ while corriendo:
     
     
     teclas = pygame.key.get_pressed()
-    dx = 0
-    dy = 0
-    if teclas[pygame.K_a] or teclas[pygame.K_LEFT]:
-        dx -= VEl
-    if teclas[pygame.K_d] or teclas[pygame.K_RIGHT]:
-        dx += VEl
-    if teclas[pygame.K_s] or teclas[pygame.K_DOWN]:
-        dy += VEl
-    if teclas[pygame.K_w] or teclas[pygame.K_UP]:
-        dy -= VEl
-    
-    if dx > 0:
-        direccion = "derecha"
-    elif dx < 0:
-        direccion = "izquierda"
-    if dy > 0:
-        direccion = "abajo"
-    elif dy < 0:
-        direccion = "arriba"
-    
-    jugador.mover(teclas, paredes)
-    for pared in paredes:
-        if jugador.colliderect(pared):
-            jugador.x -= dx
-            break
-        
-    jugador.y += dy
-    for pared in paredes:
-        if jugador.colliderect(pared):
-            jugador.y -= dy
-            break
+    jugador.mover(teclas, paredes)  
       
     
     
                   
-    
-    Enemigo.actualizar(jugador, paredes, dt)
+    for e in enemigos:
+       e.actualizar(jugador, paredes, dt)
          
         
-    cam_x = jugador.centerx - ANCHO // 2
-    cam_y = jugador.centery - ALTO // 2
+    cam_x = jugador.rect.centerx - ANCHO // 2
+    cam_y = jugador.rect.centery - ALTO // 2
     
     ANCHO_MAPA = tmx_data.width * tmx_data.tilewidth
     ALTO_MAPA = tmx_data.height * tmx_data.tileheight
@@ -282,16 +253,7 @@ while corriendo:
     
     
     pantalla.fill((18, 18, 28))
-    #for fila, linea in enumerate(MAPA):
-     #   for col, tile in enumerate(linea):
-      #      x = col * TILE - cam_x
-       #     y = fila * TILE -cam_y
-        #    if x < -TILE or x > ANCHO or y < -TILE or y > ALTO:
-         #       continue
-          #  if tile == "#":
-           #     pygame.draw.rect(pantalla, (60, 60, 95), (x, y, TILE, TILE))
-            #else:
-             #   pygame.draw.rect(pantalla, (25, 25, 40), (x, y, TILE, TILE))
+
              
     for layer in tmx_data.visible_layers:
         if isinstance(layer, pytmx.TiledTileLayer):
@@ -314,11 +276,12 @@ while corriendo:
  
     
     for e in enemigos:
-        ex = e["x"] - cam_x
-        ey = e["y"] - cam_y  
-        pygame.draw.circle(pantalla, (255, 70, 85), (ex, ey), 14) 
-        pygame.draw.rect(pantalla, (200, 40, 40), (ex - 15, ey - 22, 30, 4))
-        pygame.draw.rect(pantalla, (50, 200, 100), (ex - 15, ey - 22, 33 * (e["hp"] / e["hp_max"]), 4))           
+        e.actualizar(jugador, paredes, dt, )         
+    
+    
+    for e in enemigos:
+        e.dibujar(pantalla, cam_x, cam_y)   
+    
     
     if ataque_duracion_visual > 0:
         if direccion == "abajo":
@@ -342,7 +305,7 @@ while corriendo:
     pantalla.blit(sprite_actual, (jugador.x - cam_x - 6, jugador.y - cam_y - 6))
             
     #jugador
-    jugador.dibujar(pantalla, cam_x, cam_y)
+
     
     if dialogo_tiempo > 0 and dialogo_texto:
         texto_dlg = fuente.render(dialogo_texto, True, blanco)
@@ -357,7 +320,7 @@ while corriendo:
         texto_nuc = fuente.render("nucleo: SI", True, (100, 220, 255))
         pantalla.blit(texto_nuc, (650, 55))
     
-    if pos_guia and jugador.colliderect(pos_guia.inflate(60, 60)):
+    if pos_guia and jugador.rect.colliderect(pos_guia.inflate(60, 60)):
         texto_e = fuente.render("E: habla", True, blanco)
         pantalla.blit(texto_e, (pos_guia.x - cam_x, pos_guia.y - cam_y -25))
     
@@ -366,8 +329,8 @@ while corriendo:
     
     if ataque_duracion_visual > 0:
         
-        cx = jugador.centerx - cam_x
-        cy = jugador.centery - cam_y
+        cx = jugador.rect.centerx - cam_x
+        cy = jugador.rect.centery - cam_y
         radio = ataque_radio
         rect_arco = pygame.Rect(cx - radio, cy - radio, radio * 2, radio * 2)
         
