@@ -1,5 +1,6 @@
 import pygame   
-import math        
+import math   
+import pytmx     
         
 class Personaje:
     def __init__(self, x, y, vel=4, hp=100, hp_max=100, nombre="domador"):
@@ -124,4 +125,36 @@ class Enemigo:
         
     def recibir_danio(self, cantidad):
         self.hp -= cantidad        
-        
+     
+     
+     
+     
+class Escenario:
+        def __init__(self, archivo_tmx):
+           self.tmx_data = pytmx.load_pygame(archivo_tmx)
+           self.paredes = []
+           self.objetos = []
+           self.spawn = []
+           self.spawn = None
+           self._cargar_capas()
+           self._cargar_objetos()
+           
+        def _cargar_capas(self):
+            for layer in self.tmx_data.visible_layers:
+                if isinstance(layer, pytmx.TiledTileLayer) and layer.name == "paredes":
+                    for x, y, gid in layer:
+                        if gid != 0:
+                            self.paredes.append(pygame.rect(
+                                x * self.tmx_data.tilewidth,
+                                y * self.tmx_data.tileheight,
+                                self.tmx_data.tilewidth,
+                                self.tmx_data.tileheight))
+                            
+        def _cargar_objetos(self):
+            for obj in self.tmx_data.objects:
+                if obj.name == "spawn":
+                    self.spaw = (obj.x, obj.y)
+                self.objetos.append(obj)
+                
+        def dibujar(self, pantalla, cam_x, cam_y):
+            #dibujar cpas

@@ -100,6 +100,8 @@ cam_y = 0
 enemigos = [Enemigo(400, 300, 2, 30), Enemigo(600, 200, 2.5, 20)]
 
 
+
+
 #sprites/dibujitos
 abajo = pygame.image.load("abajo.png")
 abajo.set_colorkey((blanco))
