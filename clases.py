@@ -1,81 +1,13 @@
 import pygame   
-import math
-
-class Enemigo:
-    def __init__(self, x, y, vel=1.5, hp=30, nombre="Fantasma"):
-        self.x = x
-        self.y = y
-        self.vel = vel
-        self.hp = hp
-        self.hp_max = hp
-        self.nombre = nombre
-        self.dir = 1
-        self.cooldown = 0.0
-        self.rect = pygame.Rect(x - 14, y - 14, 28, 28)
-        self.x_min = x - 100
-        self.x_max = x + 100
-    def actualizar(self, jugador, paredes, dt):
-       dx = jugador.rect.centerx - self.x
-       dy = jugador.rect.centery - self.y
-       distancia = math.hypot(dx, dy)
-       v_x = self.x
-       v_y = self.y
-       
-       if self.cooldown  > 0:
-        self.cooldown -= dt
-       if distancia  > 200:
-           self.x_min = self.x - 100
-           self.x_max = self.x + 100
-           self.x += self.vel * self.dir
-           if self.x <= self.x_min:
-               self.dir = 1
-           elif self.x >= self.x_max:
-               self.dir = -1
-        
-       else:
-           if distancia > 20:
-               self.x += (dx / distancia) * self.vel
-               self.y += (dy / distancia) * self.vel
-           if distancia < 40 and self.cooldown <= 0:
-               jugador.hp
-               self.cooldown = 10
-               
-       self.rect.x = self.x - 14
-       for pared in paredes:
-           if self.rect.colliderect(pared):
-               self.x = v_x
-               self.rect.x = v_x - 14
-               if distancia  > 200:
-                   self.dir = -self.dir
-               break
-       self.rect.y = self.y - 14
-       for pared in paredes:
-           if self.rect.colliderect(pared):
-               self.y = v_y 
-               self.rect.y =  v_y - 14
-               break
-    
-    def dibujar(self, pantalla, cam_x, cam_y):
-        ex = self.x - cam_x
-        ey = self.y - cam_y
-        pygame.draw.circle(pantalla, (255, 70, 85), (ex, ey), 14)
-        pygame.draw.rect(pantalla, (200, 40, 40), (ex - 15, ey - 22, 30, 4))
-        if self.hp_max  > 0:
-            pygame.draw.rect(pantalla, (50, 200, 100),
-                             (ex - 15, ey - 22, 30 * (self.hp / self.hp_max), 4))
-        
-    def recibir_danio(self, cantidad):
-        self.hp -= cantidad
-        
-        
-        
+import math        
         
 class Personaje:
-    def __init__(self, x, y, vel=4, hp=100, nombre="domador"):
+    def __init__(self, x, y, vel=4, hp=100, hp_max=100, nombre="domador"):
         self.x = x
         self.y = y
         self.vel = vel
         self.hp = hp
+        self.hp_max = hp_max
         self.nombre = nombre   
         self.direccion = "abajo"
         self.rect = pygame.Rect(x, y, 50, 50)
@@ -124,6 +56,72 @@ class Personaje:
         self.x = self.rect.x
         self.y = self.rect.y
         
+
         
+class Enemigo:
+    def __init__(self, x, y, vel=0.5, hp=30, nombre="Fantasma"):
+        self.x = x
+        self.y = y
+        self.vel = vel
+        self.hp = hp
+        self.hp_max = hp
+        self.nombre = nombre
+        self.dir = 1
+        self.cooldown = 0.0
+        self.rect = pygame.Rect(x - 14, y - 14, 28, 28)
+        self.x_min = x - 50
+        self.x_max = x + 50
+    def actualizar(self, jugador, paredes, dt):
+       dx = jugador.rect.centerx - self.x
+       dy = jugador.rect.centery - self.y
+       distancia = math.hypot(dx, dy)
+       v_x = self.x
+       v_y = self.y
+       
+       if self.cooldown  > 0:
+        self.cooldown -= dt
+       if distancia  > 200:
+           self.x_min = self.x - 100
+           self.x_max = self.x + 100
+           self.x += self.vel * self.dir
+           if self.x <= self.x_min:
+               self.dir = 1
+           elif self.x >= self.x_max:
+               self.dir = -1
         
+       else:
+           if distancia > 20:
+               self.x += (dx / distancia) * self.vel
+               self.y += (dy / distancia) * self.vel
+           if distancia < 40 and self.cooldown <= 0:
+               jugador.hp -= 10
+               self.cooldown = 3
+               
+               
+       self.rect.x = self.x - 14
+       for pared in paredes:
+           if self.rect.colliderect(pared):
+               self.x = v_x
+               self.rect.x = v_x - 14
+               if distancia  > 200:
+                   self.dir = -self.dir
+               break
+       self.rect.y = self.y - 14
+       for pared in paredes:
+           if self.rect.colliderect(pared):
+               self.y = v_y 
+               self.rect.y =  v_y - 14
+               break
+    
+    def dibujar(self, pantalla, cam_x, cam_y):
+        ex = self.x - cam_x
+        ey = self.y - cam_y
+        pygame.draw.circle(pantalla, (255, 70, 85), (ex, ey), 14)
+        pygame.draw.rect(pantalla, (200, 40, 40), (ex - 15, ey - 22, 30, 4))
+        if self.hp_max  > 0:
+            pygame.draw.rect(pantalla, (50, 200, 100),
+                             (ex - 15, ey - 22, 30 * (self.hp / self.hp_max), 4))
+        
+    def recibir_danio(self, cantidad):
+        self.hp -= cantidad        
         

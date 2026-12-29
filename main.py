@@ -89,16 +89,16 @@ MAPA = [
 VEl = 4
 
 ataque_cooldown = 0.0
-ataque_radio = 65
+ataque_radio = 80
 ataque_danio = 10
 ataque_duracion_visual = 0.0
+ataque_direccion = jugador.direccion
 
 cam_x = 0
 cam_y = 0
 
 enemigos = [Enemigo(400, 300, 2, 30), Enemigo(600, 200, 2.5, 20)]
-jugador_hp = 100
-jugador_hp_max = 100
+
 
 #sprites/dibujitos
 abajo = pygame.image.load("abajo.png")
@@ -158,6 +158,7 @@ while corriendo:
         if evento.type == pygame.QUIT:
             corriendo = False
         if evento.type == pygame.KEYDOWN and evento.key == pygame.K_e:
+            
             if pos_guia and jugador.rect.colliderect(pos_guia.inflate(60, 60)):
                 dialogo_texto = "anciano: necesitas un nucleo  de pulso (50 de oro) para activar  el portal"
                 dialogo_tiempo = 4.0
@@ -192,6 +193,7 @@ while corriendo:
         
    
         if evento.type == pygame.KEYDOWN and evento.key == pygame.K_SPACE:
+            ataque_direccion = jugador.direccion
             if ataque_cooldown <= 0:
                 ataque_cooldown = 0.35
                 ataque_duracion_visual = 0.12
@@ -273,10 +275,7 @@ while corriendo:
                 pantalla.blit(imagen_escalada, (obj.x - cam_x, obj.y - cam_y))
             else:
                 pantalla.blit(obj.image, (obj.x - cam_x, obj.y - cam_y))
- 
-    
-    for e in enemigos:
-        e.actualizar(jugador, paredes, dt, )         
+          
     
     
     for e in enemigos:
@@ -284,25 +283,25 @@ while corriendo:
     
     
     if ataque_duracion_visual > 0:
-        if direccion == "abajo":
+        if jugador.direccion == "abajo":
             sprite_actual = atq_izquierda_abajo
-        elif direccion == "arriba":
+        elif jugador.direccion == "arriba":
             sprite_actual = atq_espalda
-        elif direccion == "derecha":
+        elif jugador.direccion == "derecha":
             sprite_actual = atq_derecha
         else:
             sprite_actual = atq_izquierda
     else:
-        if direccion == "abajo":
+        if jugador.direccion == "abajo":
             sprite_actual = abajo
-        elif direccion == "arriba":
+        elif jugador.direccion == "arriba":
             sprite_actual = arriba
-        elif direccion == "derecha":
+        elif jugador.direccion == "derecha":
             sprite_actual = derecha
         else:
             sprite_actual = izquierda 
         
-    pantalla.blit(sprite_actual, (jugador.x - cam_x - 6, jugador.y - cam_y - 6))
+    pantalla.blit(sprite_actual, (jugador.rect.x - cam_x - 6, jugador.rect.y - cam_y - 6))
             
     #jugador
 
@@ -324,11 +323,13 @@ while corriendo:
         texto_e = fuente.render("E: habla", True, blanco)
         pantalla.blit(texto_e, (pos_guia.x - cam_x, pos_guia.y - cam_y -25))
     
+    pygame.draw.rect(pantalla, (200, 40, 40), (20, 20, 200, 20))
+    pygame.draw.rect(pantalla, (50, 200, 100), (20, 20, 200 * (jugador.hp  / jugador.hp_max), 20))
     
     
     
     if ataque_duracion_visual > 0:
-        
+        ataque_direccion = jugador.direccion
         cx = jugador.rect.centerx - cam_x
         cy = jugador.rect.centery - cam_y
         radio = ataque_radio
