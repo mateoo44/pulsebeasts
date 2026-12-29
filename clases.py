@@ -158,3 +158,20 @@ class Escenario:
                 
         def dibujar(self, pantalla, cam_x, cam_y):
             #dibujar cpas
+            for layer in self.tmx_data.visible_layers:
+                if isinstance(layer, pytmx.TiledTileLayer):
+                    for x, y, gid in layer:
+                        tile = self.tmx_data.get_tile_image_by_gid(gid)
+                        if tile:
+                            pantalla.blit(tile, (x * self.tmx_data.tilewidth - cam_x,
+                                                 y * self.tmx_data.tileheight - cam_y))
+                            
+            for obj in self.objetos:
+                if obj.image:
+                    ancho_obj = int(obj.width)
+                    alto_obj = int(obj.height)
+                    if ancho_obj > 0 and alto_obj > 0:
+                        imagen_escalada = pygame.transform.scale(obj.image, (ancho_obj, alto_obj))
+                        pantalla.blit(imagen_escalada, (obj.x - cam_x, obj.y - cam_y))
+                    else:
+                        pantalla.blit(obj.image, (obj.x - cam_x, obj.y - cam_y))
