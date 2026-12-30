@@ -123,10 +123,7 @@ direccion = "abajo"
 
 corriendo = True
 while corriendo:
-    for evento in pygame.event.get():
-        if evento.type == pygame.QUIT:
-            corriendo = False
-        if estado == "GAMEOVER":
+    if estado == "GAMEOVER":
             for evento in pygame.event.get():
                     if evento.type == pygame.QUIT:
                         corriendo = False
@@ -147,9 +144,11 @@ while corriendo:
             continue
             
               
-    
+    for evento in pygame.event.get():
+            if evento.type == pygame.QUIT:
+                corriendo = False    
         #dialogos de npc
-        if evento.type == pygame.KEYDOWN and evento.key == pygame.K_e:
+    if evento.type == pygame.KEYDOWN and evento.key == pygame.K_e:
             if pos_guia and jugador.rect.colliderect(pos_guia.inflate(60, 60)):
                 dialogo_texto = "anciano: necesitas un nucleo \n de pulso (50 de oro) para \n activar  el portal"
                 dialogo_tiempo = 4.0
@@ -184,7 +183,7 @@ while corriendo:
             
         
             
-        if evento.type == pygame.KEYDOWN and evento.key == pygame.K_SPACE:
+    if evento.type == pygame.KEYDOWN and evento.key == pygame.K_SPACE:
             if ataque_cooldown <= 0:
                 ataque_cooldown = 0.35
                 ataque_duracion_visual = 0.12
