@@ -161,11 +161,10 @@ while corriendo:
         
    
         if evento.type == pygame.KEYDOWN and evento.key == pygame.K_SPACE:
-            ataque_direccion = jugador.direccion
             if ataque_cooldown <= 0:
                 ataque_cooldown = 0.35
                 ataque_duracion_visual = 0.12
-                ataque_direccion = direccion
+                ataque_direccion = jugador.direccion
                 for e in enemigos:
                     dx_e = e.x - jugador.rect.centerx
                     dy_e = e.y - jugador.rect.centery
@@ -282,20 +281,20 @@ while corriendo:
     
     
     if ataque_duracion_visual > 0:
-        ataque_direccion = jugador.direccion
+        print("ad", ataque_direccion, "jd", jugador.direccion)
         cx = jugador.rect.centerx - cam_x
         cy = jugador.rect.centery - cam_y
         radio = ataque_radio
         rect_arco = pygame.Rect(cx - radio, cy - radio, radio * 2, radio * 2)
         
-        if ataque_direccion == "arriba":
-            ang_ini, ang_fin = math.radians(20), math.radians(160)
-        elif ataque_direccion == "abajo":
-            ang_ini, ang_fin = math.radians(200), math.radians(340)
+        if ataque_direccion == "abajo":
+            ang_ini, ang_fin = math.radians(220), math.radians(320)
+        elif ataque_direccion == "arriba":
+            ang_ini, ang_fin = math.radians(40), math.radians(140)
         elif ataque_direccion == "derecha":
-            ang_ini, ang_fin = math.radians(-70), math.radians(70)
-        else:
-            ang_ini, ang_fin = math.radians(110), math.radians(250) 
+            ang_ini, ang_fin = math.radians(-50), math.radians(50)
+        elif ataque_direccion == "izquierda":
+            ang_ini, ang_fin = math.radians(130), math.radians(230) 
         pygame.draw.arc(pantalla, (200, 240, 255), rect_arco, ang_ini, ang_fin, 5)   
             
     pygame.display.flip()
