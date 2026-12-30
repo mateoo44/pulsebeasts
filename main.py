@@ -128,8 +128,9 @@ while corriendo:
         if evento.type == pygame.KEYDOWN and evento.key == pygame.K_e:
             
             if pos_guia and jugador.rect.colliderect(pos_guia.inflate(60, 60)):
-                dialogo_texto = "anciano: necesitas un nucleo  de pulso (50 de oro) para activar  el portal"
+                dialogo_texto = "anciano: necesitas un nucleo \n de pulso (50 de oro) para \n activar  el portal"
                 dialogo_tiempo = 4.0
+                
             
             elif pos_vendedor and jugador.rect.colliderect(pos_vendedor.inflate(60, 60)):
                 if tiene_nucleo:
@@ -259,11 +260,11 @@ while corriendo:
 
     
     if dialogo_tiempo > 0 and dialogo_texto:
-        texto_dlg = fuente.render(dialogo_texto, True, blanco)
-        rect_dlg = texto_dlg.get_rect(center=(ANCHO // 2, ALTO - 40))
-        pygame.draw.rect(pantalla, (30, 32, 48), rect_dlg.inflate(20, 10),  border_radius=8)
-        pygame.draw.rect(pantalla, ( 100, 220, 255), rect_dlg.inflate(20, 10), 2, border_radius=8)
-        pantalla.blit(texto_dlg, rect_dlg)
+        lineas = dialogo_texto.split("\n")
+        for i, linea in  enumerate(lineas):
+            texto_dlg = fuente.render(linea, True, blanco)
+            rect_dlg = texto_dlg.get_rect(center=(ANCHO // 2, ALTO - 90 + i *30))
+            pantalla.blit(texto_dlg, rect_dlg)
         
     texto_oro = fuente.render(f"oro: {oro}", True, (255, 215, 0))
     pantalla.blit(texto_oro, (650, 20))
