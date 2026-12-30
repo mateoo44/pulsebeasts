@@ -95,7 +95,7 @@ class Enemigo:
                self.x += (dx / distancia) * self.vel
                self.y += (dy / distancia) * self.vel
            if distancia < 40 and self.cooldown <= 0:
-               jugador.hp -= 10
+               jugador.hp -= 20
                self.cooldown = 3
                
                

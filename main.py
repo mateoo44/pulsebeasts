@@ -6,12 +6,15 @@ from clases import Enemigo, Personaje, Escenario
 pygame.init()
 reloj = pygame.time.Clock
 jugador = Personaje(100, 100)
+
 #colore
 blanco = (255, 255, 255)
+
+#fuentes para escribir
 fuente = pygame.font.SysFont("arial", 32)
+fuente_titulo = pygame.font.SysFont("aron", 64)
 
 ANCHO, ALTO = 800, 600
-
 pantalla = pygame.display.set_mode((ANCHO, ALTO))
 pygame.display.set_caption("Pulsebeasts")
 reloj = pygame.time.Clock()
@@ -24,21 +27,6 @@ if mapa.spawn:
 
 
 
-
-
- 
-
-oro = 50
-tiene_nucleo = False
-portal_activo = False 
-
-dialogo_texto = ""
-dialogo_tiempo = 0.0
-
-pos_guia = None
-pos_vendedor = None
-pos_portal = None
-
 for obj in mapa.objetos:
     if obj.name == "NPCGuia":
         pos_guia = pygame.Rect(obj.x, obj.y, 70, 70)
@@ -50,7 +38,7 @@ for obj in mapa.objetos:
         paredes.append(pygame.Rect(obj.x, obj.y, obj.width, obj.height))
 
 
-
+#variables
 TILE = 40
 
 VEl = 4
@@ -64,8 +52,22 @@ ataque_direccion = jugador.direccion
 cam_x = 0
 cam_y = 0
 
-enemigos = [Enemigo(400, 300, 2, 30), Enemigo(600, 200, 2.5, 20)]
+estado = "PUEBLO"
 
+oro = 50
+tiene_nucleo = False
+portal_activo = False 
+
+dialogo_texto = ""
+dialogo_tiempo = 0.0
+
+pos_guia = None
+pos_vendedor = None
+pos_portal = None
+
+
+#enemigos
+enemigos = [Enemigo(400, 300, 2, 30), Enemigo(600, 200, 2.5, 20)]
 
 
 
@@ -124,8 +126,30 @@ while corriendo:
     for evento in pygame.event.get():
         if evento.type == pygame.QUIT:
             corriendo = False
-        if evento.type == pygame.KEYDOWN and evento.key == pygame.K_e:
+        if estado == "GAMEOVER":
+            for evento in pygame.event.get():
+                    if evento.type == pygame.QUIT:
+                        corriendo = False
+                    if evento.type == pygame.KEYDOWN and evento.key == pygame.K_RETURN:
+                        estado = "PUEBLO"
+                        jugador.hp = jugador.hp_max
+                        if mapa.spawn:
+                            jugador.rect.x, jugador.rect.y = mapa.spawn 
+                            jugador.x, jugador.y = mapa.spawn
+                        enemigos = [Enemigo(400, 300, 2, 30), Enemigo(600, 200, 2.5, 20)]
+            pantalla.fill((10, 10, 15))
+            titulo = fuente_titulo.render("¡MORISTE!", True, (255, 70, 85))
+            pantalla.blit(titulo, titulo.get_rect(center=(ANCHO // 2, 250)))
+            subtitulo = fuente.render("presiona ENTER para continuar", True, blanco)
+            pantalla.blit(subtitulo, subtitulo.get_rect(center=(ANCHO // 2, 350)))
+            pygame.display.flip()
+            reloj.tick(60)
+            continue
             
+              
+    
+        #dialogos de npc
+        if evento.type == pygame.KEYDOWN and evento.key == pygame.K_e:
             if pos_guia and jugador.rect.colliderect(pos_guia.inflate(60, 60)):
                 dialogo_texto = "anciano: necesitas un nucleo \n de pulso (50 de oro) para \n activar  el portal"
                 dialogo_tiempo = 4.0
@@ -159,7 +183,7 @@ while corriendo:
                     print("entrando ala mazmorra....")
             
         
-   
+            
         if evento.type == pygame.KEYDOWN and evento.key == pygame.K_SPACE:
             if ataque_cooldown <= 0:
                 ataque_cooldown = 0.35
@@ -206,7 +230,7 @@ while corriendo:
                   
     for e in enemigos:
        e.actualizar(jugador, paredes, dt)
-         
+    
         
     cam_x = jugador.rect.centerx - ANCHO // 2
     cam_y = jugador.rect.centery - ALTO // 2
@@ -216,18 +240,16 @@ while corriendo:
     cam_x = max(0, min(cam_x, ANCHO_MAPA - ANCHO))
     cam_y = max(0, min(cam_y, ALTO_MAPA - ALTO))
     
-
-    
-            
-    
+    if jugador.hp <= 0:
+        estado = "GAMEOVER"
+        print(estado)
     
     pantalla.fill((18, 18, 28))
     
     mapa.dibujar(pantalla, cam_x, cam_y)
 
              
-  
-    
+
     
     for e in enemigos:
         e.dibujar(pantalla, cam_x, cam_y)   
