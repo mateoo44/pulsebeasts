@@ -144,7 +144,7 @@ class Escenario:
                 if isinstance(layer, pytmx.TiledTileLayer) and layer.name == "paredes":
                     for x, y, gid in layer:
                         if gid != 0:
-                            self.paredes.append(pygame.rect(
+                            self.paredes.append(pygame.Rect(
                                 x * self.tmx_data.tilewidth,
                                 y * self.tmx_data.tileheight,
                                 self.tmx_data.tilewidth,
@@ -153,7 +153,7 @@ class Escenario:
         def _cargar_objetos(self):
             for obj in self.tmx_data.objects:
                 if obj.name == "spawn":
-                    self.spaw = (obj.x, obj.y)
+                    self.spawn = (obj.x, obj.y)
                 self.objetos.append(obj)
                 
         def dibujar(self, pantalla, cam_x, cam_y):

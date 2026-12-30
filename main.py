@@ -24,7 +24,9 @@ if mapa.spawn:
 
 
 
-tmx_data = pytmx.load_pygame("mapa.tmx")
+
+
+ 
 
 oro = 50
 tiene_nucleo = False
@@ -37,42 +39,20 @@ pos_guia = None
 pos_vendedor = None
 pos_portal = None
 
-
-
-paredes = []
-for layer in tmx_data.visible_layers:
-    if isinstance(layer, pytmx.TiledTileLayer) and layer.name == "paredes":
-        for x, y, gid in layer:
-            if gid != 0:
-                paredes.append(pygame.Rect(x * tmx_data.tilewidth,
-                                           y * tmx_data.tileheight,
-                                           tmx_data.tilewidth,
-                                           tmx_data.tileheight))
-                
-
-spawn_jugador = None
-objetos_mapa = []
-for obj in tmx_data.objects:
-    if obj.name == "spawn":
-        spawn_jugador = (obj.x, obj.y)
-    elif obj.name == "NPCGuia":
-        pos_guia = pygame.Rect(obj.x, obj.y, 40, 40)
+for obj in mapa.objetos:
+    if obj.name == "NPCGuia":
+        pos_guia = pygame.Rect(obj.x, obj.y, 70, 70)
     elif obj.name == "npcvendedor":
-        pos_vendedor = pygame.Rect(obj.x, obj.y, 40, 40)
+        pos_vendedor = pygame.Rect(obj.x, obj.y, 70, 70)
     elif obj.name == "PortalMazmorra":
-        pos_portal == pygame.Rect(obj.x, obj.y, 40, 40)
-    objetos_mapa.append(obj)
-if spawn_jugador:
-    jugador.x , jugador.y = spawn_jugador
+        pos_portal = pygame.Rect(obj.x, obj.y, 70, 70)
+    elif obj.name == "casa":
+        paredes.append(pygame.Rect(obj.x, obj.y, obj.width, obj.height))
 
+
+print("spawn : ", mapa.spawn)
 
 TILE = 40
-
-
-
-
-
-            
 
 VEl = 4
 
@@ -137,9 +117,7 @@ izquierda = pygame.transform.scale(izquierda, TAM)
 
 ataque_direccion = "abajo"
 direccion = "abajo"
-for obj in tmx_data.objects:
-    if obj.name == "casa":
-        paredes.append(pygame.Rect(obj.x, obj.y, obj.width, obj.height))  
+ 
 
 
 corriendo = True
@@ -246,7 +224,7 @@ while corriendo:
     
     pantalla.fill((18, 18, 28))
     
-    mapa.dibujar(pantalla, cam_y, cam_x)
+    mapa.dibujar(pantalla, cam_x, cam_y)
 
              
   
