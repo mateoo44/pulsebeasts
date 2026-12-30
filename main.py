@@ -3,7 +3,6 @@ import pytmx
 from clases import Enemigo, Personaje, Escenario
 
 
-
 pygame.init()
 reloj = pygame.time.Clock
 jugador = Personaje(100, 100)
@@ -16,6 +15,14 @@ ANCHO, ALTO = 800, 600
 pantalla = pygame.display.set_mode((ANCHO, ALTO))
 pygame.display.set_caption("Pulsebeasts")
 reloj = pygame.time.Clock()
+
+mapa = Escenario("mapa.tmx")
+paredes = mapa.paredes
+if mapa.spawn:
+    jugador.rect.x, jugador.rect.y, = mapa.spawn
+    jugador.x, jugador.y = mapa.spawn
+
+
 
 tmx_data = pytmx.load_pygame("mapa.tmx")
 
@@ -60,7 +67,7 @@ if spawn_jugador:
 
 
 TILE = 40
-mapa = Escenario("mapa.tmx")
+
 
 
 
@@ -227,8 +234,8 @@ while corriendo:
     cam_x = jugador.rect.centerx - ANCHO // 2
     cam_y = jugador.rect.centery - ALTO // 2
     
-    ANCHO_MAPA = tmx_data.width * tmx_data.tilewidth
-    ALTO_MAPA = tmx_data.height * tmx_data.tileheight
+    ANCHO_MAPA = mapa.tmx_data.width * mapa.tmx_data.tilewidth
+    ALTO_MAPA = mapa.tmx_data.height * mapa.tmx_data.tileheight
     cam_x = max(0, min(cam_x, ANCHO_MAPA - ANCHO))
     cam_y = max(0, min(cam_y, ALTO_MAPA - ALTO))
     
@@ -238,27 +245,11 @@ while corriendo:
     
     
     pantalla.fill((18, 18, 28))
+    
+    mapa.dibujar(pantalla, cam_y, cam_x)
 
              
-    for layer in tmx_data.visible_layers:
-        if isinstance(layer, pytmx.TiledTileLayer):
-            for x, y, gid in layer:
-                tile = tmx_data.get_tile_image_by_gid(gid)
-                if tile:
-                    pantalla.blit(tile, (x * tmx_data.tilewidth - cam_x,
-                                         y * tmx_data.tileheight - cam_y))
-                    
-    for obj in tmx_data.objects:
-        if obj.image:
-            ancho_obj = int(obj.width)
-            alto_obj = int(obj.height)
-            
-            if ancho_obj > 0 and alto_obj > 0:
-                imagen_escalada = pygame.transform.scale(obj.image, (ancho_obj, alto_obj))
-                pantalla.blit(imagen_escalada, (obj.x - cam_x, obj.y - cam_y))
-            else:
-                pantalla.blit(obj.image, (obj.x - cam_x, obj.y - cam_y))
-          
+  
     
     
     for e in enemigos:
