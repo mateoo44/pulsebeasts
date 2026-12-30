@@ -50,7 +50,6 @@ for obj in mapa.objetos:
         paredes.append(pygame.Rect(obj.x, obj.y, obj.width, obj.height))
 
 
-print("spawn : ", mapa.spawn)
 
 TILE = 40
 
@@ -150,10 +149,10 @@ while corriendo:
                     if tiene_nucleo:
                         portal_activo = True
                         tiene_nucleo = False
-                        dialogo_texto = "portal activado! ahora podes entrar a la mazmorra"
+                        dialogo_texto = "portal activado! ahora podes \n entrar a la mazmorra"
                         dialogo_tiempo = 3.0
                     else: 
-                        dialogo_texto = "el portal esta inactivo. necesita un nucleo de pulso"
+                        dialogo_texto = "portal esta inactivo, \n necesitas un nucleo de pulso"
                         dialogo_tiempo = 3.0
                         
                 else:
@@ -261,9 +260,14 @@ while corriendo:
     
     if dialogo_tiempo > 0 and dialogo_texto:
         lineas = dialogo_texto.split("\n")
+        alto_caja = len(lineas) * 30  + 25
+        ancho_caja = 480
+        rect_caja = pygame.Rect( ANCHO // 2 - ancho_caja // 2, ALTO - 40 - alto_caja, ancho_caja, alto_caja)
+        pygame.draw.rect(pantalla, (30, 32, 48), rect_caja, border_radius=8)
+        pygame.draw.rect(pantalla, (100, 220, 255), rect_caja, border_radius=8)
         for i, linea in  enumerate(lineas):
             texto_dlg = fuente.render(linea, True, blanco)
-            rect_dlg = texto_dlg.get_rect(center=(ANCHO // 2, ALTO - 90 + i *30))
+            rect_dlg = texto_dlg.get_rect(center=(ANCHO // 2, rect_caja.y + 22 + i *30))
             pantalla.blit(texto_dlg, rect_dlg)
         
     texto_oro = fuente.render(f"oro: {oro}", True, (255, 215, 0))
