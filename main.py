@@ -108,6 +108,9 @@ pos_portal = None
 indice_tiendas = 0
 sentry = False
 sentry_cooldown = 0.0
+sentry_activo_tiempo = 0.0
+sentry_resaca_tiempo = 0.0
+ 
 
 #enemigos
 enemigos = [Enemigo(400, 300, 2, 30), Enemigo(600, 200, 2.5, 20)]
@@ -203,11 +206,12 @@ while corriendo:
                         dialogo_texto = f"compraste {item['nombre']}"
                         dialogo_tiempo = 2.0
                     else:
-                        dialogo_texto = "oro insufiente"
+                        dialogo_texto = "oro insuficiente"
                         dialogo_tiempo = 2.0
                         
                 elif evento.key == pygame.K_ESCAPE:
                     estado = "PUEBLO"
+                    
                     
         pantalla.fill((18, 18, 28))
         
@@ -219,12 +223,49 @@ while corriendo:
         pantalla.blit(titulo, titulo.get_rect(center=(ANCHO // 2, 100)))
         
         for i, item in enumerate(TIENDA_ITEMS):
-            #acaseguir
+            y = 160 + i * 90
+            fila = pygame.Rect(130, y, 540, 75)
+            if i == indice_tiendas:
+                pygame.draw.rect(pantalla, (60, 80, 120), fila, border_radius=8)
+                pygame.draw.rect(pantalla, blanco, fila, 2, border_radius=8)
+            else:
+                pygame.draw.rect(pantalla, (45, 48, 65),  fila, border_radius=8)
+                
+                
+            nombre = fuente.render(item["nombre"], True, blanco)
+            pantalla.blit(nombre, (150, y +8))
+            
+            precio_txt = fuente.render(f"{item['precio']} oro", True, (255, 215, 0))
+            pantalla.blit(precio_txt, (560, y + 8))
+            
+            desc = fuente.render(item["descripcion"], True, (150, 150, 180))
+            pantalla.blit(precio_txt, (150, y + 42))
+            
+        oro_txt = fuente.render(f"oro{oro}", True, blanco)
+        pantalla.blit(oro_txt, (620, 20))
+        
+        inst = fuente.render("arriba/abajo elegir   ENTER comprar   ESC salir", True, ( 150, 150, 180))
+        pantalla.blit(inst, inst.get_rect(center=(ANCHO // 2, 555)))
+        
+        if dialogo_texto > 0 and dialogo_texto:
+            texto_dlg = fuente.render(dialogo_texto, True, blanco)
+            rect_dlg = texto_dlg.get_rect(center=(ANCHO // 2, ALTO - 25))
+            pantalla.blit(texto_dlg, rect_dlg)
+            
+        pygame.display.flip()
+        reloj.tick(60)
+        continue
+    
+    
+            
+
+        
+
         
                          
                     
                     
-              
+    #for evento pueblo          
     for evento in pygame.event.get():
             if evento.type == pygame.QUIT:
                 corriendo = False    
