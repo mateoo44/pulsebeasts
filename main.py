@@ -14,19 +14,21 @@ blanco = (255, 255, 255)
 fuente = pygame.font.SysFont("arial", 32)
 fuente_titulo = pygame.font.SysFont("aron", 64)
 
+#ventana
 ANCHO, ALTO = 800, 600
 pantalla = pygame.display.set_mode((ANCHO, ALTO))
 pygame.display.set_caption("Pulsebeasts")
 reloj = pygame.time.Clock()
 
+
+#cargar mapa
 mapa = Escenario("mapa.tmx")
 paredes = mapa.paredes
 if mapa.spawn:
     jugador.rect.x, jugador.rect.y, = mapa.spawn
     jugador.x, jugador.y = mapa.spawn
 
-
-
+#cargar npcs
 for obj in mapa.objetos:
     if obj.name == "NPCGuia":
         pos_guia = pygame.Rect(obj.x, obj.y, 70, 70)
@@ -36,6 +38,44 @@ for obj in mapa.objetos:
         pos_portal = pygame.Rect(obj.x, obj.y, 70, 70)
     elif obj.name == "casa":
         paredes.append(pygame.Rect(obj.x, obj.y, obj.width, obj.height))
+
+#tienda
+TIENDA_ITEMS = [
+    {
+        "nombre": "Pocion de Vida",
+        "precio": 30,
+        "descripcion": "Cura 50 de vida",
+        "efecto": "curar",
+        "valor": 50,
+    },
+    {
+        "nombre": "Amplificador de espada",
+        "precio": 50,
+        "descripcion": "Cura 50 de vida",
+        "efecto": "ampliar_radio",
+        "valor": 40,
+    },
+    {
+        "nombre": "SuperMejora",
+        "precio": 1000,
+        "descripcion": "da un superpoder magico...",
+        "efecto": "sentry",
+        "valor": 0,  
+    },
+]
+#funcion de la tienda
+def aplicar_efecto(item, jugador):
+    if item["efecto"] == "curar":
+        jugador.hp = min(jugador.hp_max, jugador.hp + item["valor"])
+    elif item["efecto"] == "ampliar_radio":
+        global ataque_radio
+        ataque_radio += item["valor"]
+    elif item["efecto"] == "sentry":
+        global sentry
+        sentry = True
+    
+
+
 
 
 #variables
@@ -65,6 +105,9 @@ pos_guia = None
 pos_vendedor = None
 pos_portal = None
 
+indice_tiendas = 0
+sentry = False
+sentry_cooldown = 0.0
 
 #enemigos
 enemigos = [Enemigo(400, 300, 2, 30), Enemigo(600, 200, 2.5, 20)]
@@ -142,12 +185,50 @@ while corriendo:
             pygame.display.flip()
             reloj.tick(60)
             continue
-            
+        
+    if estado == "TIENDA":
+        for evento in pygame.event.get():
+            if evento.type == pygame.QUIT:
+                corriendo = False
+            if evento.type == pygame.KEYDOWN:
+                if evento.key == pygame.K_DOWN:
+                    indice_tiendas = (indice_tiendas + 1) % len(TIENDA_ITEMS)
+                elif evento.key == pygame.K_UP:
+                    indice_tiendas = (indice_tiendas - 1) % len(TIENDA_ITEMS)
+                elif evento.type == pygame.K_RETURN:
+                    item = TIENDA_ITEMS[indice_tiendas]
+                    if oro >= item["precio"]:
+                        oro -= item["precio"]
+                        aplicar_efecto(item, jugador)
+                        dialogo_texto = f"compraste {item['nombre']}"
+                        dialogo_tiempo = 2.0
+                    else:
+                        dialogo_texto = "oro insufiente"
+                        dialogo_tiempo = 2.0
+                        
+                elif evento.key == pygame.K_ESCAPE:
+                    estado = "PUEBLO"
+                    
+        pantalla.fill((18, 18, 28))
+        
+        panel = pygame.Rect(100, 70, 600, 460)
+        pygame.draw.rect(pantalla, (30, 32, 48), panel, border_radius=12)
+        pygame.draw.rect(pantalla, (100, 220, 255), panel, 2, border_radius=12)
+        
+        titulo = fuente_titulo.render("TIENDA", True, blanco)
+        pantalla.blit(titulo, titulo.get_rect(center=(ANCHO // 2, 100)))
+        
+        for i, item in enumerate(TIENDA_ITEMS):
+            #acaseguir
+        
+                         
+                    
+                    
               
     for evento in pygame.event.get():
             if evento.type == pygame.QUIT:
                 corriendo = False    
-        #dialogos de npc
+    #dialogos de npc
     if evento.type == pygame.KEYDOWN and evento.key == pygame.K_e:
             if pos_guia and jugador.rect.colliderect(pos_guia.inflate(60, 60)):
                 dialogo_texto = "anciano: necesitas un nucleo \n de pulso (50 de oro) para \n activar  el portal"
@@ -155,6 +236,8 @@ while corriendo:
                 
             
             elif pos_vendedor and jugador.rect.colliderect(pos_vendedor.inflate(60, 60)):
+                estado = "TIENDA"
+                indice_tiendas = 0
                 if tiene_nucleo:
                     dialogo_texto = "vendedor: ya tenes el nucleo. anda al portal!"
                     dialogo_tiempo = 3.0
@@ -298,6 +381,10 @@ while corriendo:
         pantalla.blit(texto_nuc, (650, 55))
     
     if pos_guia and jugador.rect.colliderect(pos_guia.inflate(60, 60)):
+        texto_e = fuente.render("E: habla", True, blanco)
+        pantalla.blit(texto_e, (pos_guia.x - cam_x, pos_guia.y - cam_y -25))
+    
+    elif pos_guia and jugador.rect.colliderect(pos_guia.inflate(60, 60)):
         texto_e = fuente.render("E: habla", True, blanco)
         pantalla.blit(texto_e, (pos_guia.x - cam_x, pos_guia.y - cam_y -25))
     
