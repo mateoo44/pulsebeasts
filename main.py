@@ -28,16 +28,7 @@ if mapa.spawn:
     jugador.rect.x, jugador.rect.y, = mapa.spawn
     jugador.x, jugador.y = mapa.spawn
 
-#cargar npcs
-for obj in mapa.objetos:
-    if obj.name == "NPCGuia":
-        pos_guia = pygame.Rect(obj.x, obj.y, 70, 70)
-    elif obj.name == "npcvendedor":
-        pos_vendedor = pygame.Rect(obj.x, obj.y, 70, 70)
-    elif obj.name == "PortalMazmorra":
-        pos_portal = pygame.Rect(obj.x, obj.y, 70, 70)
-    elif obj.name == "casa":
-        paredes.append(pygame.Rect(obj.x, obj.y, obj.width, obj.height))
+
 
 #tienda
 TIENDA_ITEMS = [
@@ -110,6 +101,19 @@ sentry = False
 sentry_cooldown = 0.0
 sentry_activo_tiempo = 0.0
 sentry_resaca_tiempo = 0.0
+
+
+
+#cargar npcs
+for obj in mapa.objetos:
+    if obj.name == "NPCGuia":
+        pos_guia = pygame.Rect(obj.x, obj.y, 70, 70)
+    elif obj.name == "npcvendedor":
+        pos_vendedor = pygame.Rect(obj.x, obj.y, 70, 70)
+    elif obj.name == "PortalMazmorra":
+        pos_portal = pygame.Rect(obj.x, obj.y, 70, 70)
+    elif obj.name == "casa":
+        paredes.append(pygame.Rect(obj.x, obj.y, obj.width, obj.height))
  
 
 #enemigos
@@ -198,7 +202,7 @@ while corriendo:
                     indice_tiendas = (indice_tiendas + 1) % len(TIENDA_ITEMS)
                 elif evento.key == pygame.K_UP:
                     indice_tiendas = (indice_tiendas - 1) % len(TIENDA_ITEMS)
-                elif evento.type == pygame.K_RETURN:
+                elif evento.key == pygame.K_RETURN:
                     item = TIENDA_ITEMS[indice_tiendas]
                     if oro >= item["precio"]:
                         oro -= item["precio"]
@@ -239,7 +243,7 @@ while corriendo:
             pantalla.blit(precio_txt, (560, y + 8))
             
             desc = fuente.render(item["descripcion"], True, (150, 150, 180))
-            pantalla.blit(precio_txt, (150, y + 42))
+            pantalla.blit(desc, (150, y + 42))
             
         oro_txt = fuente.render(f"oro{oro}", True, blanco)
         pantalla.blit(oro_txt, (620, 20))
@@ -247,7 +251,7 @@ while corriendo:
         inst = fuente.render("arriba/abajo elegir   ENTER comprar   ESC salir", True, ( 150, 150, 180))
         pantalla.blit(inst, inst.get_rect(center=(ANCHO // 2, 555)))
         
-        if dialogo_texto > 0 and dialogo_texto:
+        if dialogo_tiempo > 0 and dialogo_texto:
             texto_dlg = fuente.render(dialogo_texto, True, blanco)
             rect_dlg = texto_dlg.get_rect(center=(ANCHO // 2, ALTO - 25))
             pantalla.blit(texto_dlg, rect_dlg)
@@ -267,10 +271,10 @@ while corriendo:
                     
     #for evento pueblo          
     for evento in pygame.event.get():
-            if evento.type == pygame.QUIT:
-                corriendo = False    
+        if evento.type == pygame.QUIT:
+            corriendo = False    
     #dialogos de npc
-    if evento.type == pygame.KEYDOWN and evento.key == pygame.K_e:
+        if evento.type == pygame.KEYDOWN and evento.key == pygame.K_e:
             if pos_guia and jugador.rect.colliderect(pos_guia.inflate(60, 60)):
                 dialogo_texto = "anciano: necesitas un nucleo \n de pulso (50 de oro) para \n activar  el portal"
                 dialogo_tiempo = 4.0
@@ -307,7 +311,7 @@ while corriendo:
             
         
             
-    if evento.type == pygame.KEYDOWN and evento.key == pygame.K_SPACE:
+        if evento.type == pygame.KEYDOWN and evento.key == pygame.K_SPACE:
             if ataque_cooldown <= 0:
                 ataque_cooldown = 0.35
                 ataque_duracion_visual = 0.12
@@ -330,10 +334,13 @@ while corriendo:
                             
                         if en_direccion:
                             e.hp -= ataque_danio
+                enemigos[:] = [e for e in enemigos if e.hp > 0]
+                
+        #if evento.type
                     
     
                 
-                enemigos[:] = [e for e in enemigos if e.hp > 0]
+                
     dt = reloj.tick(60) / 1000  
     if ataque_cooldown > 0:
         ataque_cooldown -= dt
@@ -425,9 +432,7 @@ while corriendo:
         texto_e = fuente.render("E: habla", True, blanco)
         pantalla.blit(texto_e, (pos_guia.x - cam_x, pos_guia.y - cam_y -25))
     
-    elif pos_guia and jugador.rect.colliderect(pos_guia.inflate(60, 60)):
-        texto_e = fuente.render("E: habla", True, blanco)
-        pantalla.blit(texto_e, (pos_guia.x - cam_x, pos_guia.y - cam_y -25))
+
     
     pygame.draw.rect(pantalla, (200, 40, 40), (20, 20, 200, 20))
     pygame.draw.rect(pantalla, (50, 200, 100), (20, 20, 200 * (jugador.hp  / jugador.hp_max), 20))
