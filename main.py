@@ -382,9 +382,28 @@ while corriendo:
         if evento.type == pygame.MOUSEWHEEL:
             slot_seleccionado = (slot_seleccionado - evento.y) % 5
         
-        if evento.type == pygame.KEYDOWN and evento.key == pygame.K_1 <= evento.key <= pygame.K_5:
-            slot_seleccionado = evento.key - pygame.K_1    
-            
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_1:
+                slot_seleccionado = 0
+            elif evento.key == pygame.K_2:
+                slot_seleccionado = 1
+            elif evento.key == pygame.K_3:
+                slot_seleccionado = 2
+            elif evento.key == pygame.K_4:
+                slot_seleccionado = 3
+            elif evento.key == pygame.K_5:
+                slot_seleccionado = 4
+            elif evento.key == pygame.K_f:
+                slot = hotbar[slot_seleccionado]
+                if slot and slot["tipo"] != "espada":
+                    if slot["tipo"] == "curar":
+                        jugador.hp = min(jugador.hp_max, jugador.hp + slot[item["valor"]])
+                        slot["cantidad"] -= 1
+                        dialogos_texto = "usaste una pocion (+ 50 HP)" 
+                        dialogo_tiempo = 1.5
+                        if slot["cantidad"] <= 0:
+                            hotbar[slot_seleccionado] = None
+                                  
                     
     
                 
@@ -449,6 +468,36 @@ while corriendo:
     pantalla.fill((18, 18, 28))
     
     mapa.dibujar(pantalla, cam_x, cam_y)
+    
+    TAM_CASILLA = 55
+    espacio = 8
+    x_inicio = ANCHO - (TAM_CASILLA + espacio) * 5 -10
+    y_hotbar = ALTO -TAM_CASILLA - 10
+    
+    for i, slot in enumerate(hotbar):
+        x = x_inicio + i * (TAM_CASILLA + espacio)
+        rect_slot = pygame.Rect(x, y_hotbar, TAM_CASILLA, TAM_CASILLA)
+        
+        if i == slot_seleccionado:
+            pygame.draw.rect(pantalla, (60, 80, 120), rect_slot, border_radius=6)
+            pygame.draw.rect(pantalla, blanco, rect_slot, 2, border_radius = 6)
+        else:
+            pygame.draw.rect(pantalla, (35, 38, 55),rect_slot, border_radius=6)
+            pygame.draw.rect(pantalla, (100, 100, 130), rect_slot, 2, border_radius=6)
+            
+        num = fuente_chica.render(str(i +1), True, (200, 200, 200))
+        pantalla.blit(num, (x + 4, y_hotbar + 2))
+        
+        
+        if slot:
+            if slot["tipo"] == "espada":
+                pygame.draw.rect(pantalla, (200, 200, 220,), (x + 24, y_hotbar + 14, 6, 30))
+                pygame.draw.rect(pantalla, (150, 150, 180), (x + 18, y_hotbar + 22, 18, 5))
+            elif slot["tipo"] == "curar":
+                pygame.draw.circle(pantalla, (255, 70, 85), (x + TAM_CASILLA // 2, y_hotbar + 30), 12)
+            if slot["cantidad"] > 1:
+                cant_txt = fuente_chica.render(f"x{slot['cantidad']}", True, blanco)
+                pantalla.blit(cant_txt, (x + TAM_CASILLA - 24, y_hotbar + TAM_CASILLA - 18))
 
     
     if sentry_activo_tiempo > 0:
