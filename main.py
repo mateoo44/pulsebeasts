@@ -85,7 +85,7 @@ cam_y = 0
 
 estado = "PUEBLO"
 
-oro = 50
+oro = 10000
 tiene_nucleo = False
 portal_activo = False 
 
@@ -467,8 +467,12 @@ while corriendo:
     
     
     if sentry_activo_tiempo > 0:
-        cx = jugador.rect.centery - cam_x
+        cx = jugador.rect.centerx - cam_x
         cy = jugador.rect.centery - cam_y
+        t = pygame.time.get_ticks() / 100
+        radio_visual = 250 + 10 * math.sin(t)
+        pygame.draw.circle(pantalla, (180, 100, 255), (cx, cy), int(radio_visual), 4)
+        pygame.draw.circle(pantalla, (100, 220, 255), (cx, cy), int(radio_visual * 0.5), 2)
     
     
     if ataque_duracion_visual > 0:
