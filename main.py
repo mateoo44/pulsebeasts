@@ -104,7 +104,7 @@ sentry_resaca_tiempo = 0.0
 
 
 
-#cargar npcs
+#cargar npcs   
 for obj in mapa.objetos:
     if obj.name == "NPCGuia":
         pos_guia = pygame.Rect(obj.x, obj.y, 70, 70)
@@ -336,7 +336,12 @@ while corriendo:
                             e.hp -= ataque_danio
                 enemigos[:] = [e for e in enemigos if e.hp > 0]
                 
-        #if evento.type
+        if evento.type == pygame.KEYDOWN and evento.key == pygame.K_q:
+            if sentry and sentry_cooldown <= 0 and sentry_activo_tiempo <= 0:
+                sentry_cooldodwn = 20
+                sentry_activo_tiempo = 5.0
+                dialogo_texto = "!El vacio se despierta¡"
+                dialogo_tiempo = 2.0
                     
     
                 
@@ -348,6 +353,8 @@ while corriendo:
         ataque_duracion_visual -= dt
     if dialogo_tiempo > 0:
         dialogo_tiempo -= dt
+    if sentry_cooldown > 0:
+        sentry_cooldown -= dt
                     
         
     paredes = mapa.paredes
@@ -360,6 +367,27 @@ while corriendo:
                   
     for e in enemigos:
        e.actualizar(jugador, paredes, dt)
+    
+    if sentry_activo_tiempo > 0:
+        sentry_activo_tiempo -= dt
+        for e in enemigos:
+            dx_e = e.x - jugador.rect.centerx
+            dy_e = e.y - jugador.rect.centery
+            if math.hypot(dx_e, dy_e) <=  250:
+                e.hp -= 100
+        enemigos[:] = [e for e in enemigos if e.hp > 0]
+        
+        if sentry_activo_tiempo <= 0:
+            sentry_resaca_tiempo = 10.0
+            jugador.hp  = min(jugador.hp, 30)
+            jugador.vel = 1.5
+            dialogo_texto = "el vacio de consume... estas debilitado"
+            dialogo_tiempo = 3.0
+    if sentry_resaca_tiempo > 0:
+        sentry_resaca_tiempo -= dt
+        if sentry_resaca_tiempo <= 0:
+            jugador.vel = 4.0
+        
     
         
     cam_x = jugador.rect.centerx - ANCHO // 2
@@ -437,6 +465,10 @@ while corriendo:
     pygame.draw.rect(pantalla, (200, 40, 40), (20, 20, 200, 20))
     pygame.draw.rect(pantalla, (50, 200, 100), (20, 20, 200 * (jugador.hp  / jugador.hp_max), 20))
     
+    
+    if sentry_activo_tiempo > 0:
+        cx = jugador.rect.centery - cam_x
+        cy = jugador.rect.centery - cam_y
     
     
     if ataque_duracion_visual > 0:
