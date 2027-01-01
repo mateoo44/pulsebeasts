@@ -406,7 +406,11 @@ while corriendo:
     
     mapa.dibujar(pantalla, cam_x, cam_y)
 
-             
+    
+    if sentry_activo_tiempo > 0:
+        overlay = pygame.Surface((ANCHO, ALTO), pygame.SRCALPHA)
+        overlay.fill((204, 255, 0, 100))
+        pantalla.blit(overlay, (0, 0))
 
     
     for e in enemigos:
