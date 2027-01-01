@@ -154,6 +154,10 @@ atq_derecha = pygame.image.load("atq_derecho.png")
 atq_derecha.set_colorkey((blanco))
 atq_derecha = atq_derecha.convert_alpha()
 
+superheroe = pygame.image.load("superheroe.jpeg")
+superheroe.set_colorkey((0, 0, 0))
+superheroe = superheroe.convert_alpha()
+
 #tamaño ajustadoxd
 TAM = (jugador.rect.width + 20, jugador.rect.height + 20)
 abajo = pygame.transform.scale(abajo, TAM)
@@ -164,7 +168,7 @@ atq_espalda = pygame.transform.scale(atq_espalda, TAM)
 atq_izquierda = pygame.transform.scale(atq_izquierda, TAM)
 derecha = pygame.transform.scale(derecha, TAM)
 izquierda = pygame.transform.scale(izquierda, TAM)
-
+superheroe = pygame.transform.scale(superheroe, TAM)
 
 ataque_direccion = "abajo"
 direccion = "abajo"
@@ -379,6 +383,7 @@ while corriendo:
         
         if sentry_activo_tiempo <= 0:
             sentry_resaca_tiempo = 10.0
+            sprite_actual = abajo
             jugador.hp  = min(jugador.hp, 30)
             jugador.vel = 1.5
             dialogo_texto = "el vacio de consume... estas debilitado"
@@ -426,6 +431,8 @@ while corriendo:
             sprite_actual = atq_derecha
         else:
             sprite_actual = atq_izquierda
+    elif sentry_activo_tiempo > 0:
+        sprite_actual = superheroe
     else:
         if jugador.direccion == "abajo":
             sprite_actual = abajo
@@ -435,6 +442,7 @@ while corriendo:
             sprite_actual = derecha
         else:
             sprite_actual = izquierda 
+    
         
     pantalla.blit(sprite_actual, (jugador.rect.x - cam_x - 6, jugador.rect.y - cam_y - 6))
             
@@ -475,6 +483,7 @@ while corriendo:
         cy = jugador.rect.centery - cam_y
         t = pygame.time.get_ticks() / 100
         radio_visual = 250 + 10 * math.sin(t)
+        sprite_actual = superheroe
         pygame.draw.circle(pantalla, (180, 100, 255), (cx, cy), int(radio_visual), 4)
         pygame.draw.circle(pantalla, (100, 220, 255), (cx, cy), int(radio_visual * 0.5), 2)
     
