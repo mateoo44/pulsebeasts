@@ -83,7 +83,7 @@ def agregar_al_hotbar(item):
             return True
     for i in range(1, 5):
         if hotbar[i] is None:
-            hotbar[i] = {"nombre": item["nombre"], "tipo": item["efecto"], "cantidad": 1, "efecto": item["valor"]}
+            hotbar[i] = {"nombre": item["nombre"], "tipo": item["efecto"], "cantidad": 1, "valor": item["valor"]}
             return True
     return False
     
@@ -397,7 +397,7 @@ while corriendo:
                 slot = hotbar[slot_seleccionado]
                 if slot and slot["tipo"] != "espada":
                     if slot["tipo"] == "curar":
-                        jugador.hp = min(jugador.hp_max, jugador.hp + slot[item["valor"]])
+                        jugador.hp = min(jugador.hp_max, jugador.hp + slot["valor"])
                         slot["cantidad"] -= 1
                         dialogos_texto = "usaste una pocion (+ 50 HP)" 
                         dialogo_tiempo = 1.5
