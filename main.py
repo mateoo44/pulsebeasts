@@ -12,7 +12,8 @@ blanco = (255, 255, 255)
 
 #fuentes para escribir
 fuente = pygame.font.SysFont("arial", 32)
-fuente_titulo = pygame.font.SysFont("aron", 64)
+fuente_titulo = pygame.font.SysFont("arial", 64)
+fuente_chica = pygame.font.SysFont("arial", 16)
 
 #ventana
 ANCHO, ALTO = 800, 600
@@ -28,6 +29,15 @@ if mapa.spawn:
     jugador.rect.x, jugador.rect.y, = mapa.spawn
     jugador.x, jugador.y = mapa.spawn
 
+
+#hotbar
+hotbar = [
+    {"nombre": "Espada", "tipo": "espada", "cantidad": 1},
+    None,
+    None,
+    None,
+    None,   
+]
 
 
 #tienda
@@ -54,7 +64,7 @@ TIENDA_ITEMS = [
         "valor": 0,  
     },
 ]
-#funcion de la tienda
+#funcion de la tienda y hotbar
 def aplicar_efecto(item, jugador):
     if item["efecto"] == "curar":
         jugador.hp = min(jugador.hp_max, jugador.hp + item["valor"])
@@ -64,6 +74,18 @@ def aplicar_efecto(item, jugador):
     elif item["efecto"] == "sentry":
         global sentry
         sentry = True
+        
+        
+def agregar_al_hotbar(item):
+    for i in range(1, 5):
+        if hotbar[i] and hotbar[i]["nombre"] == item["nombre"]:
+            hotbar[i]["cantidad"] += 1
+            return True
+    for i in range(1, 5):
+        if hotbar[i] is None:
+            hotbar[i] = {"nombre": item["nombre"], "tipo": item["efecto"], "cantidad": 1, "efecto": item["valor"]}
+            return True
+    return False
     
 
 
@@ -102,6 +124,7 @@ sentry_cooldown = 0.0
 sentry_activo_tiempo = 0.0
 sentry_resaca_tiempo = 0.0
 
+slot_seleccionado = 0
 
 
 #cargar npcs   
@@ -209,14 +232,22 @@ while corriendo:
                 elif evento.key == pygame.K_RETURN:
                     item = TIENDA_ITEMS[indice_tiendas]
                     if oro >= item["precio"]:
-                        oro -= item["precio"]
-                        aplicar_efecto(item, jugador)
-                        dialogo_texto = f"compraste {item['nombre']}"
+                        if item["efecto"] == "curar":
+                            if agregar_al_hotbar(item):
+                                oro -= item["precio"]
+                                dialogo_texto = f"compraste {item['nombre']}"
+                                dialogo_tiempo = 2.0
+                            else:
+                               dialogo_texto = "hotbar lleno"
+                        else:
+                            oro -= item["precio"]
+                            aplicar_efecto(item, jugador)
                         dialogo_tiempo = 2.0
                     else:
-                        dialogo_texto = "oro insuficiente"
+                        dialogo_texto = "Oro insuficiente"
                         dialogo_tiempo = 2.0
                         
+                
                 elif evento.key == pygame.K_ESCAPE:
                     estado = "PUEBLO"
                     
@@ -277,7 +308,7 @@ while corriendo:
     for evento in pygame.event.get():
         if evento.type == pygame.QUIT:
             corriendo = False    
-    #dialogos de npc
+        #dialogos de npc
         if evento.type == pygame.KEYDOWN and evento.key == pygame.K_e:
             if pos_guia and jugador.rect.colliderect(pos_guia.inflate(60, 60)):
                 dialogo_texto = "anciano: necesitas un nucleo \n de pulso (50 de oro) para \n activar  el portal"
@@ -346,6 +377,14 @@ while corriendo:
                 sentry_activo_tiempo = 5.0
                 dialogo_texto = "!El vacio se despierta¡"
                 dialogo_tiempo = 2.0
+                
+                
+        if evento.type == pygame.MOUSEWHEEL:
+            slot_seleccionado = (slot_seleccionado - evento.y) % 5
+        
+        if evento.type == pygame.KEYDOWN and evento.key == pygame.K_1 <= evento.key <= pygame.K_5:
+            slot_seleccionado = evento.key - pygame.K_1    
+            
                     
     
                 
