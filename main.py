@@ -142,7 +142,7 @@ for obj in mapa.objetos:
  
 
 #enemigos
-enemigos = [Enemigo(400, 300, 2, 30, 400, 300), Enemigo(600, 200, 2.5, 20, 600, 200)]
+enemigos = [Enemigo(400, 300, 400, 300, 2, 30), Enemigo(600, 200, 600, 200, 2.5, 20)]
 
 
 
