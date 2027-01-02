@@ -3,7 +3,7 @@ import math
 import pytmx     
         
 class Personaje:
-    def __init__(self, x, y, vel=4, hp=100, hp_max=100, nombre="domador"):
+    def __init__(self, x, y, vel=8, hp=100, hp_max=100, nombre="domador"):
         self.x = x
         self.y = y
         self.vel = vel

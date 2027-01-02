@@ -107,7 +107,9 @@ cam_y = 0
 
 estado = "PUEBLO"
 
-oro = 10000
+oro = 5000
+xp = 0
+nivel = 1
 tiene_nucleo = False
 portal_activo = False 
 
@@ -180,6 +182,10 @@ atq_derecha = atq_derecha.convert_alpha()
 superheroe = pygame.image.load("superheroe.jpeg")
 superheroe.set_colorkey((0, 0, 0))
 superheroe = superheroe.convert_alpha()
+
+pocion_curar = pygame.image.load("pocion_cura.jpeg")
+pocion_curar.set_colorkey((0, 0, 0))
+pocion_curar = pocion_curar.convert_alpha()
 
 #tamaño ajustadoxd
 TAM = (jugador.rect.width + 20, jugador.rect.height + 20)
@@ -352,6 +358,10 @@ while corriendo:
                 ataque_duracion_visual = 0.12
                 ataque_direccion = jugador.direccion
                 for e in enemigos:
+                    if e.hp <= 0:
+                                oro += 5
+                                dialogo_texto = "+5 de oro"
+                                dialogo_tiempo = 2.0
                     dx_e = e.x - jugador.rect.centerx
                     dy_e = e.y - jugador.rect.centery
                     distancia = math.hypot(dx_e, dy_e)
@@ -369,7 +379,13 @@ while corriendo:
                             
                         if en_direccion:
                             e.hp -= ataque_danio
-                enemigos[:] = [e for e in enemigos if e.hp > 0]
+                    if e.hp <= 0:
+                            oro += 5
+                            xp += 15
+                            dialogo_texto = "+5 de oro"
+                            dialogo_tiempo = 2.0
+                    enemigos[:] = [e for e in enemigos if e.hp > 0]
+                
                 
         if evento.type == pygame.KEYDOWN and evento.key == pygame.K_q:
             if sentry and sentry_cooldown <= 0 and sentry_activo_tiempo <= 0:
@@ -406,7 +422,7 @@ while corriendo:
                                   
                     
     
-                
+               
                 
     dt = reloj.tick(60) / 1000  
     if ataque_cooldown > 0:
@@ -437,6 +453,11 @@ while corriendo:
             dy_e = e.y - jugador.rect.centery
             if math.hypot(dx_e, dy_e) <=  250:
                 e.hp -= 100
+            if e.hp <= 0:
+                oro += 5
+                xp += 15
+                dialogo_texto = "+5 de oro"
+                dialogo_tiempo = 2.0    
         enemigos[:] = [e for e in enemigos if e.hp > 0]
         
         if sentry_activo_tiempo <= 0:
@@ -494,7 +515,8 @@ while corriendo:
                 pygame.draw.rect(pantalla, (200, 200, 220,), (x + 24, y_hotbar + 14, 6, 30))
                 pygame.draw.rect(pantalla, (150, 150, 180), (x + 18, y_hotbar + 22, 18, 5))
             elif slot["tipo"] == "curar":
-                pygame.draw.circle(pantalla, (255, 70, 85), (x + TAM_CASILLA // 2, y_hotbar + 30), 12)
+                img_rect = pocion_curar.get_rect(center=(x + TAM_CASILLA // 2, y_hotbar + TAM_CASILLA // 2))
+                pantalla.blit(pocion_curar, img_rect)
             if slot["cantidad"] > 1:
                 cant_txt = fuente_chica.render(f"x{slot['cantidad']}", True, blanco)
                 pantalla.blit(cant_txt, (x + TAM_CASILLA - 24, y_hotbar + TAM_CASILLA - 18))

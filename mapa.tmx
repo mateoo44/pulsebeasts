@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="40" height="30" tilewidth="40" tileheight="40" infinite="0" nextlayerid="5" nextobjectid="16">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="40" height="30" tilewidth="40" tileheight="40" infinite="0" nextlayerid="5" nextobjectid="20">
  <tileset firstgid="1" source="../../Downloads/Tiles/Preview.tsx"/>
  <tileset firstgid="2" source="../../Downloads/Tiles/tile_0000.tsx"/>
  <tileset firstgid="3" source="../../Downloads/Tiles/tile_0001.tsx"/>
@@ -99,6 +99,10 @@
   <object id="4" name="casa" gid="20" x="843.636" y="374.545" width="100" height="100"/>
   <object id="5" name="casa" gid="20" x="884" y="800" width="100" height="100"/>
   <object id="6" name="casa" gid="20" x="1360" y="804" width="100" height="100"/>
+  <object id="16" name="casa" gid="20" x="1605" y="1439" width="100" height="1668"/>
+  <object id="17" name="casa" gid="20" x="-99" y="1447" width="100" height="1668"/>
+  <object id="18" name="casa" gid="20" x="-34" y="1404" width="1812" height="204"/>
+  <object id="19" name="casa" gid="20" x="-91" y="-3" width="1812" height="204"/>
   <object id="8" name="spawn" type="spawn" x="139" y="136" opacity="0"/>
   <object id="9" name="NPCGuia" type="npc" x="978" y="379" opacity="0"/>
   <object id="11" x="976" y="363" visible="0">
