@@ -60,9 +60,11 @@ class Personaje:
 
         
 class Enemigo:
-    def __init__(self, x, y, vel=0.5, hp=30, nombre="Fantasma"):
+    def __init__(self, x, y, home_x, home_y, vel=0.5, hp=30, nombre="Fantasma"):
         self.x = x
         self.y = y
+        self.home_x = home_x
+        self.home_y = home_y
         self.vel = vel
         self.hp = hp
         self.hp_max = hp
@@ -70,8 +72,8 @@ class Enemigo:
         self.dir = 1
         self.cooldown = 0.0
         self.rect = pygame.Rect(x - 14, y - 14, 28, 28)
-        self.x_min = x - 50
-        self.x_max = x + 50
+        self.x_min = x - 60
+        self.x_max = x + 60
     def actualizar(self, jugador, paredes, dt):
        dx = jugador.rect.centerx - self.x
        dy = jugador.rect.centery - self.y
@@ -80,8 +82,12 @@ class Enemigo:
        v_y = self.y
        
        if self.cooldown  > 0:
-        self.cooldown -= dt
+           self.cooldown -= dt
        if distancia  > 200:
+           dx_home = self.home_x - self.x
+           dy_home = self.home_y - self.y
+           dist_home = math.hypot(self.home_x - self.x, self.home_y - self.y)
+           
            self.x_min = self.x - 100
            self.x_max = self.x + 100
            self.x += self.vel * self.dir
