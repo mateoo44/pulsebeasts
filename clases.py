@@ -74,6 +74,7 @@ class Enemigo:
         self.rect = pygame.Rect(x - 14, y - 14, 28, 28)
         self.x_min = x - 60
         self.x_max = x + 60
+        self.estado = "patrulla"
     def actualizar(self, jugador, paredes, dt):
        dx = jugador.rect.centerx - self.x
        dy = jugador.rect.centery - self.y
@@ -83,10 +84,53 @@ class Enemigo:
        
        if self.cooldown  > 0:
            self.cooldown -= dt
+       
+       if distancia < 180:
+           self.estado = "persecucion"
+       elif self.estado == "persecucion" and distancia >= 180:
+           self.estado = "volviendo"
+       elif self.estado == "volviendo":
+           dist_home = math.hypot(self.home_x - self.x, self.home_y - self.y)
+           if dist_home < 25:
+               self.estado = "patrulla"        
+        
+       if self.estado == "persecucion":
+           if distancia > 20:
+               self.x += (dx / distancia) * self.vel
+               self.y += (dy / distancia) * self.vel
+           if distancia < 40 and self.cooldown <= 0:
+               jugador.hp -= 10
+               self.cooldown = 3
+               
+       elif self.estado == "volviendo":
+           dx_home = self.home_x - self.x
+           dy_home = self.home_y - self.y
+           dist_home = math.hypot(dx_home, dy_home)
+           if dist_home > 5:
+               self.x += (dx_home / dist_home) * self.vel
+               self.y += (dy_home / dist_home) * self.vel
+               
+       elif self.estado == "patrulla":
+           self.x += self.vel * self.dir
+            
+           
+        
        if distancia  > 200:
            dx_home = self.home_x - self.x
            dy_home = self.home_y - self.y
-           dist_home = math.hypot(self.home_x - self.x, self.home_y - self.y)
+           dist_home = math.hypot(dx_home, dy_home)
+           if dist_home > 30:
+               self.x += (dx_home / dist_home) * self.vel
+               self.y += (dy_home / dist_home) * self.vel
+           else:
+               self.x += self.vel * self.dir
+               if self.x <= self.x_min:
+                   self.dir = 1
+               elif self.x >= self.x_max:
+                   self.dir = -1
+
+                      
+               
            
            self.x_min = self.x - 100
            self.x_max = self.x + 100
@@ -101,7 +145,7 @@ class Enemigo:
                self.x += (dx / distancia) * self.vel
                self.y += (dy / distancia) * self.vel
            if distancia < 40 and self.cooldown <= 0:
-               jugador.hp -= 20
+               jugador.hp -= 10
                self.cooldown = 3
                
                
@@ -113,6 +157,7 @@ class Enemigo:
                if distancia  > 200:
                    self.dir = -self.dir
                break
+           
        self.rect.y = self.y - 14
        for pared in paredes:
            if self.rect.colliderect(pared):
